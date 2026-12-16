@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-16T14:56:57.406778+00:00",
+ "updated": "2026-12-16T18:56:56.946142+00:00",
  "listings": {
   "BBVA": {
-   "collected_at": "2026-12-16T14:56:57.406778+00:00",
+   "collected_at": "2026-12-16T18:56:56.946142+00:00",
    "jobs": []
   },
   "Barclays": {
-   "collected_at": "2026-12-16T14:56:57.406778+00:00",
+   "collected_at": "2026-12-16T18:56:56.946142+00:00",
    "jobs": [
     {
      "title": "Trading Analyst Summer Internship Program 2027 Mexico City",
@@ -270,7 +270,7 @@
    "jobs": []
   },
   "CIBC Capital Markets": {
-   "collected_at": "2026-12-16T14:56:57.406778+00:00",
+   "collected_at": "2026-12-16T18:56:56.946142+00:00",
    "jobs": [
     {
      "title": "Campus Event: In-Person Capital Markets Networking Night, Summer 2028 (Jan 7th, 2027)",
@@ -292,11 +292,11 @@
    ]
   },
   "Capital Group": {
-   "collected_at": "2026-12-16T14:56:57.406778+00:00",
+   "collected_at": "2026-12-16T18:56:56.946142+00:00",
    "jobs": []
   },
   "Citi": {
-   "collected_at": "2026-12-16T14:56:57.406778+00:00",
+   "collected_at": "2026-12-16T18:56:56.946142+00:00",
    "jobs": [
     {
      "title": "Banking - Capital Markets LatAm, Summer Analyst, New York City - US, 2028",
@@ -471,7 +471,7 @@
    ]
   },
   "Deutsche Bank": {
-   "collected_at": "2026-12-16T14:56:57.406778+00:00",
+   "collected_at": "2026-12-16T18:56:56.946142+00:00",
    "jobs": [
     {
      "title": "2027 Graduate Programme - DCM & Syndicate Analyst (f/m/x)",
@@ -540,28 +540,11 @@
      "published_inferred": false,
      "description": "Job Description: For over 150 years, our dedication to being the Global Hausbank for our clients has been driven by our people – in around 60 countries and across more than 150 nationalities. Their deep understanding, insights, expertise, and passion help our clients navigate an increasingly complex world – be it in our Corporate Bank, our Private Bank, our Investment Bank or our Asset Management division. Together we can make a great impact for our clients home and abroad, securing their lasting success and financial security. Deutsche Bank is a leading global investment bank with a strong European network. Our Corporate Finance business provides the full range of advisory and financing products and services of a leading global investment bank. Our clients include large-cap and mid-cap corporates, financial institutions, governments, government agencies and financial sponsors. We recognize that selecting the right investment banking partner can be the key to a company’s success. Our relationships are enhanced by industry sector, country, and regional expertise, closely aligned to high-quality client solutions. We offer both buyside and sell side advisory services for mergers and acquisitions, restructuring advisory, debt and equity capital raising services and structured equity transactions. We can advise on innovative cross-border and regional transactions in the US, Europe, and Asia Pacific. About the Desk Our Fixed Income Trading Desk is one of the leading market makers in CHF bonds. We operate at the center of institutional flow trading, providing liquidity across the full spectrum from SSA/sub‑sovereigns to covered and corporate bonds. Also, the desk has the mandate for market making in Scandinavian Government bonds. Join us as an intern for a duration of 3-6 months, period during which you will gain hands‑on exposure to a fast‑paced trading floor and take ownership of analytical, technical, and market‑driven tasks. Key Responsibilities: Work closely with traders on pricing and liquidity provision in CHF/Scandi bonds. Assist in covering short positions via the repo market; analyze collateral efficiency and optimize financing solutions. Produce trading levels, quotes and live market comparisons; analyze market & flows. Monitor RFQs, flow patterns and identify anomalous or unusual flow signals. Build Python‑/VBA‑based tools to support spread analytics, charting and relative‑value signals. Identify efficiency gaps and implement automated micro‑workflows. Partner with Fixed Income Sales to align on client flows, pricing and market colour. Prepare market commentary, trade ideas and client materials. Gain direct insight into client coverage, flow dynamics and CHF market behaviour. Skills: Studies in Finance, Economics, Mathematics, Physics, Data Science or Engineering. Allowed to work in Switzerland (Student with EU residency/passport). Solid understanding of Fixed Income fundamentals. Fluent in English and German. Technical skills: Strong Excel/VBA skills, solid Python - Bloomberg experience is beneficial. Ability to structure information quickly and work accurately under time pressure. Proven ability to leverage AI tools to enhance productivity, optimise workflows to solve business problems, while applying critical judgment to ensure responsible and ethical use of data and AI outputs. Benefits and wellbeing: · Emotionally and mentally balanced: We support you in dealing with life crises, maintaining stability through illness, and maintaining good mental health. Our corporate culture promotes dialogue and encourages sharing opinions and feedback (speak-up culture). · Physically thriving: We support you managing your physical health by taking appropriate preventive measures and providing a workplace that helps you thrive. · Socially connected: We strongly believe in collaboration, inclusion and feeling connected to open up new perspectives and strengthen our self-confidence and well-being. · Financially secure: We support you to meet personal financial goals during your active career and for the future. About us and our teams: Our values define the working environment we strive to create – where our people have a sense of belonging and everyone feels welcomed, respected and can contribute and grow. We know that high-performing teams have different skills, backgrounds, and experiences. We collaborate, encourage and enable open dialogue and diversity of views. We build talented and diverse teams to drive business results and encourage our people to develop to their full potential. Talk to us about flexible work arrangements and other initiatives we offer. We promote good working relationships and encourage high standards of conduct and work performance. We welcome applications from talented people from all cultures, countries, races, genders, sexual orientations, disabilities, beliefs and generations and are committed to providing a working environment free from harassment, discrimination and retaliation. Visit Inside Deutsche Bank to discover more about the culture of Deutsche Bank including Diversity & Inclusion, Leadership, Learning, Future of Work and more besides. How to apply: You'll find a wealth of helpful tools and information on our Employability Hub that will support you with your application, prepare for the assessment processes and adapt to a new working environment. Please visit our Careers Website to apply. Please include your current CV, transcripts of records (A-levels and University) and internship/employment references to your application. A notice on Recruitment Scams We strive for a culture in which we are empowered to excel together every day. This includes acting responsibly, thinking commercially, taking initiative and working collaboratively. Together we share and celebrate the successes of our people. Together we are Deutsche Bank Group. We welcome applications from all people and promote a positive, fair and inclusive work environment.",
      "employment": ""
-    },
-    {
-     "title": "Global Emergent Markets (GEM) FIC Sales - Intern",
-     "company": "Deutsche Bank",
-     "location": "Sao Paulo Edificio Pedro Mariz",
-     "kind": "Stage",
-     "url": "https://db.wd3.myworkdayjobs.com/en-US/DBWebsite/job/Sao-Paulo-Edificio-Pedro-Mariz/Global-Emergent-Markets--GEM--FIC-Sales---Intern_R0454424-1",
-     "published": "2026-10-27",
-     "score": 60,
-     "start_period": "",
-     "family": "Sales",
-     "deadline": "",
-     "checked_at": "2026-12-16",
-     "source": "Workday career site · Deutsche Bank",
-     "published_inferred": false,
-     "description": "Job Description: Job Title: Global Emergent Markets (GEM) FIC Sales - Intern Corporate Title: Not Applicable, Intern Location: Sao Paulo, Brazil Overview FIC Sales team works to provide liquidity and the best coverage to several financial institutions in Brazil, always seeking to strengthen relationships and partnerships with clients, hence optimizing the business. As part of the team, you will have a crucial role on the operational side and support for all client transactions. What We Offer You A diverse and inclusive environment that embraces change, innovation, and collaboration. Employee Resource Groups support an inclusive workplace for everyone and promote community engagement Competitive compensation packages including health and wellbeing benefits: Health Insurance, Dental Plan, Meal voucher, Life Insurance, Transportation voucher, Gym Pass and Employee Assistance Program (DBPAP) Educational resources and volunteer programs What You’ll Do Booking and control of trades executed with clients. Contact with global teams within DB. Trading Desks, CLM, CRM, Middle Office, Back Office, etc. Contact with clients, both investors and its respective support teams. Assistance with onboarding process of new clients, and its periodicals reviews. Analysis on existing/new risk exposure and helping with operational support of day-to-day risk management in developing and operationalizing of the Governance/Appetite framework with a corresponding comprehensive set of monitoring processes and tools. Pro-actively support the identification of portfolio hotspots/ Risk Identification, by leveraging the connectivity within GEM. Helping the desk in regular tracking of business operational risk (i.e. control, audit and NFR) and ensure remediation steps completion. Working with teams within the bank to help in development of automation workflow services across products to enable better risk management as well as enabling revenue growth. Skills You’ll Need Fluent English Commercial skills MS Office knowledge Enjoys learning new technologies Proven ability to leverage AI tools to enhance productivity, optimize workflows to solve business problems, while applying critical judgment to ensure responsible and ethical use of data and AI outputs Skills That Will Help You Excel Excellent interpersonal skills Ability to work independently Self-motivated Self-starter Expectations It is the Bank’s expectation that employees hired into this role will work in the São Paulo office in accordance with the Bank’s. Deutsche Bank provides reasonable accommodations to candidates and employees with a substantiated need based on disability and/or religion. Deutsche Bank Values & Diversity We believe talent is found in all cultures, countries, races, ethnicities, genders, sexual orientations, disabilities, beliefs, generations, backgrounds and experiences. We pursue a working environment where everyone can be authentic and feel a sense of belonging. Click here to find out more about our diversity and inclusion efforts. We are an Equal Opportunity Employer - Veterans/Disabled and other protected categories. Click these links to view the following notices: EEO is the Law poster and supplement ; Employee Rights and Responsibilities under the Family and Medical Leave Act ; Employee Polygraph Protection Act and Pay Transparency Nondiscrimination Provision Learn more about your life at DB through the eyes of our current employees: https://careers.db.com/life We strive for a culture in which we are empowered to excel together every day. This includes acting responsibly, thinking commercially, taking initiative and working collaboratively. Together we share and celebrate the successes of our people. Together we are Deutsche Bank Group. We welcome applications from all people and promote a positive, fair and inclusive work environment.",
-     "employment": ""
     }
    ]
   },
   "Euronext": {
-   "collected_at": "2026-12-16T14:56:57.406778+00:00",
+   "collected_at": "2026-12-16T18:56:56.946142+00:00",
    "jobs": [
     {
      "title": "Quantitative Research Intern – Factor Investing & Index Construction",
@@ -668,7 +651,7 @@
    ]
   },
   "FactSet": {
-   "collected_at": "2026-12-16T14:56:57.406778+00:00",
+   "collected_at": "2026-12-16T18:56:56.946142+00:00",
    "jobs": [
     {
      "title": "Client Solutions Internship - New York, Summer 2027",
@@ -860,11 +843,11 @@
    ]
   },
   "Fidelity International · professionnels": {
-   "collected_at": "2026-12-16T14:56:57.406778+00:00",
+   "collected_at": "2026-12-16T18:56:56.946142+00:00",
    "jobs": []
   },
   "ING": {
-   "collected_at": "2026-12-16T14:56:57.406778+00:00",
+   "collected_at": "2026-12-16T18:56:56.946142+00:00",
    "jobs": [
     {
      "title": "Internship - Global Capital Markets",
@@ -971,15 +954,15 @@
    ]
   },
   "Invesco": {
-   "collected_at": "2026-12-16T12:56:56.952154+00:00",
+   "collected_at": "2026-12-16T18:56:56.946142+00:00",
    "jobs": []
   },
   "LSEG": {
-   "collected_at": "2026-12-16T14:56:57.406778+00:00",
+   "collected_at": "2026-12-16T18:56:56.946142+00:00",
    "jobs": []
   },
   "MUFG": {
-   "collected_at": "2026-12-16T14:56:57.406778+00:00",
+   "collected_at": "2026-12-16T18:56:56.946142+00:00",
    "jobs": [
     {
      "title": "6 month Internship - Fixed Income Credit Sales: Jan - June 2027",
@@ -1103,11 +1086,11 @@
    ]
   },
   "Mizuho": {
-   "collected_at": "2026-12-16T14:56:57.406778+00:00",
+   "collected_at": "2026-12-16T18:56:56.946142+00:00",
    "jobs": []
   },
   "Murex": {
-   "collected_at": "2026-12-16T14:56:57.406778+00:00",
+   "collected_at": "2026-12-16T18:56:56.946142+00:00",
    "jobs": [
     {
      "title": "Trading Consultant Internship",
@@ -1146,8 +1129,25 @@
    ]
   },
   "NatWest Markets": {
-   "collected_at": "2026-12-16T14:56:57.406778+00:00",
+   "collected_at": "2026-12-16T18:56:56.946142+00:00",
    "jobs": [
+    {
+     "title": "NatWest Markets - Frankfurt Corporate Coverage Internship",
+     "company": "NatWest Markets",
+     "location": "Frankfurt am Main",
+     "kind": "Stage",
+     "url": "https://rbs.wd3.myworkdayjobs.com/en-US/RBS/job/Frankfurt-am-Main/NatWest-Markets---Frankfurt-Corporate-Coverage-Internship_R-00286316",
+     "published": "2026-12-16",
+     "score": 45,
+     "start_period": "",
+     "family": "Risk / Support",
+     "deadline": "",
+     "checked_at": "2026-12-16",
+     "source": "Workday career site · NatWest Markets",
+     "published_inferred": false,
+     "description": "Why NatWest Markets Frankfurt? At NatWest Markets, we focus on what matters most to our customers, and what we do best: providing financing, risk management and trading solutions in Europe, Asia and the US. Here in our Frankfurt office, we aim to be the partner of choice for NatWest Group customers across Europe, and their complex financing needs. Our world-class internship Our Front Office internship-programme in Frankfurt offers different internships of each three to nine months. Currently we have an opening in our Corporate Coverage team. Corporate Coverage: You’ll be supporting our Corporate Coverage team in Frankfurt. Our teams cover corporates, both blue-chips as well as large family owned companies across sectors in a variety of areas from financing over risk management to ESG solutions. You’ll gain valuable exposure to the full suite of NatWest markets products. You’ll engage in a range of client and relationship management activities too, including: Conducting financial analysis on fixed income securities and market trends Organising roadshows and client meetings Assisting our Sales teams with on-boarding, fund set up and settlement topics Maintaining files for trade booking, splits and allocation Analysing historical customer trading activity Preparing trade ideas and in-depth analysis for publication How you’ll benefit You can expect to: Learn from industry experts and immediately apply your learnings Enrich your learning with access to world-leading research and insights Test and learn new approaches in a safe, inclusive environment Start building a global professional network Grow your confidence, build your resilience, and elevate your presence Experience first-hand what it’s like working in a purpose-driven organisation Entry requirements To be eligible for our Front Office internship in Frankfurt, you’ll need: To be close to completing a Bachelor’s degree, studying towards a Master’s degree, or on a gap year To be on track to achieving a degree classification of 2.3 Fluency in English and German A demonstrable interest in finance and capital markets To be pursuing a client-facing career in finance focusing on capital markets, asset financing or fixed income derivatives Expected start date for the Internship will be April 2027 Ready to apply? Please make sure you submit your application, CV and cover letter in English. And don’t forget to tell us which team you’d like to join and why. The application window for this programme will be open until we receive enough applications to fill our cohort. When that happens, we’ll close the programme to new applications. It’s important to take the time to make sure you’re making the right decision about the programme you want to apply for (you can only apply for one programme) but please complete your application as soon as you can to make sure you don’t miss out! Hours 39 Job Posting Closing Date: Job Posting Closing Date is not yet published.",
+     "employment": ""
+    },
     {
      "title": "NatWest Markets - Fixed Income Sales Paris Internship",
      "company": "NatWest Markets",
@@ -1197,23 +1197,6 @@
      "source": "Workday career site · NatWest Markets",
      "published_inferred": false,
      "description": "Why NatWest Markets Amsterdam? NatWest Markets is the investment banking arm of NatWest, offering debt financing, risk management and trading solutions to our customers. Our Amsterdam office is the head office of NatWest Markets NV, and hence the heart of our Western European operations. We aim to be the partner of choice for NatWest Group customers across Europe, supporting them with their financing and risk management needs. Our world-class front-office internship programme Our NatWest Markets Amsterdam internship programme offers a unique opportunity to experience our Sustainable Finance Advisory team . Our colleagues in the Sustainable Finance Advisory team research and update clients on sustainable finance developments, analyse and benchmark investors’ ESG strategies, and help structure and execute green, social and sustainability-linked debt transactions. As an intern on this team, you’ll work on a variety of sustainability analysis projects, contribute to reporting and prepare client materials. You will gain valuable exposure to the full suite of NatWest markets products and interact with teams from Debt Capital Markets, Loan Markets, Corporate Advisory, Trading, Rates and FX, and Transaction Services. You can expect to: Learn from Finance and Sustainability industry experts and immediately apply your learnings Enrich your learning with access to world-leading research and insights Test and learn new approaches in a safe, inclusive environment Start building a global professional network Grow your confidence, build your resilience, and elevate your presence Experience first-hand what it’s like working in a purpose-driven organisation Entry requirements To be eligible for our NatWest Markets Amsterdam internship, you’ll need: To be on course to achieving a degree classification of 3.0 or 7 A study agreement with a European university or business school Demonstrated foundation in financial analysis, which can include financial statements, key credit metrics and basic valuation or modelling concepts Basic understanding of sustainable finance instruments (e.g. green, social and sustainability-linked bonds or loans) and broader ESG concepts A basic understanding of debt capital market concepts Good time management skills A customer-first approach Minimum availably of three months starting in 2027 Ready to apply? Please make sure you submit your application, CV and cover letter in English. The application window for this programme will be open until we receive enough applications to fill our cohort. When that happens, we’ll close the programme to new applications. It’s important to take the time to make sure you’re making the right decision about the programme you want to apply for (you can only apply for one programme) but please complete your application as soon as you can to make sure you don’t miss out! Hours 40 Job Posting Closing Date: Job Posting Closing Date is not yet published.",
-     "employment": ""
-    },
-    {
-     "title": "NatWest Markets - Frankfurt Corporate Coverage Internship",
-     "company": "NatWest Markets",
-     "location": "Frankfurt am Main",
-     "kind": "Stage",
-     "url": "https://rbs.wd3.myworkdayjobs.com/en-US/RBS/job/Frankfurt-am-Main/NatWest-Markets---Frankfurt-Corporate-Coverage-Internship_R-00286316",
-     "published": "2026-10-08",
-     "score": 45,
-     "start_period": "",
-     "family": "Risk / Support",
-     "deadline": "",
-     "checked_at": "2026-12-16",
-     "source": "Workday career site · NatWest Markets",
-     "published_inferred": false,
-     "description": "Why NatWest Markets Frankfurt? At NatWest Markets, we focus on what matters most to our customers, and what we do best: providing financing, risk management and trading solutions in Europe, Asia and the US. Here in our Frankfurt office, we aim to be the partner of choice for NatWest Group customers across Europe, and their complex financing needs. Our world-class internship Our Front Office internship-programme in Frankfurt offers different internships of each three to nine months. Currently we have an opening in our Corporate Coverage team. Corporate Coverage: You’ll be supporting our Corporate Coverage team in Frankfurt. Our teams cover corporates, both blue-chips as well as large family owned companies across sectors in a variety of areas from financing over risk management to ESG solutions. You’ll gain valuable exposure to the full suite of NatWest markets products. You’ll engage in a range of client and relationship management activities too, including: Conducting financial analysis on fixed income securities and market trends Organising roadshows and client meetings Assisting our Sales teams with on-boarding, fund set up and settlement topics Maintaining files for trade booking, splits and allocation Analysing historical customer trading activity Preparing trade ideas and in-depth analysis for publication How you’ll benefit You can expect to: Learn from industry experts and immediately apply your learnings Enrich your learning with access to world-leading research and insights Test and learn new approaches in a safe, inclusive environment Start building a global professional network Grow your confidence, build your resilience, and elevate your presence Experience first-hand what it’s like working in a purpose-driven organisation Entry requirements To be eligible for our Front Office internship in Frankfurt, you’ll need: To be close to completing a Bachelor’s degree, studying towards a Master’s degree, or on a gap year To be on track to achieving a degree classification of 2.3 Fluency in English and German A demonstrable interest in finance and capital markets To be pursuing a client-facing career in finance focusing on capital markets, asset financing or fixed income derivatives Expected start date for the Internship will be January 2027 Ready to apply? Please make sure you submit your application, CV and cover letter in English. And don’t forget to tell us which team you’d like to join and why. The application window for this programme will be open until we receive enough applications to fill our cohort. When that happens, we’ll close the programme to new applications. It’s important to take the time to make sure you’re making the right decision about the programme you want to apply for (you can only apply for one programme) but please complete your application as soon as you can to make sure you don’t miss out! Hours 39 Job Posting Closing Date: Job Posting Closing Date is not yet published.",
      "employment": ""
     },
     {
@@ -1287,7 +1270,7 @@
    ]
   },
   "OCBC Global Markets": {
-   "collected_at": "2026-12-16T14:56:57.406778+00:00",
+   "collected_at": "2026-12-16T18:56:56.946142+00:00",
    "jobs": [
     {
      "title": "Intern - Trading",
@@ -1615,7 +1598,7 @@
    ]
   },
   "PIMCO": {
-   "collected_at": "2026-12-16T12:56:56.952154+00:00",
+   "collected_at": "2026-12-16T18:56:56.946142+00:00",
    "jobs": [
     {
      "title": "2027 MBA Summer Intern - Account Manager, London (Arabic, Dutch, Nordic, Hebrew Language Speaking)",
@@ -1909,7 +1892,7 @@
    ]
   },
   "RBC Capital Markets": {
-   "collected_at": "2026-12-16T14:56:57.406778+00:00",
+   "collected_at": "2026-12-16T18:56:56.946142+00:00",
    "jobs": [
     {
      "title": "2028 Capital Markets, Global Markets Sales & Trading Summer Analyst",
@@ -1948,7 +1931,7 @@
    ]
   },
   "RBC Capital Markets · professionnels": {
-   "collected_at": "2026-12-16T14:56:57.406778+00:00",
+   "collected_at": "2026-12-16T18:56:56.946142+00:00",
    "jobs": [
     {
      "title": "2028 Capital Markets, Global Markets Sales & Trading Summer Analyst",
@@ -1987,7 +1970,7 @@
    ]
   },
   "Rothschild & Co": {
-   "collected_at": "2026-12-16T14:56:57.406778+00:00",
+   "collected_at": "2026-12-16T18:56:56.946142+00:00",
    "jobs": [
     {
      "title": "Stage Risques de Marché - Janvier 2027",
@@ -2009,7 +1992,7 @@
    ]
   },
   "S&P Global Market Intelligence": {
-   "collected_at": "2026-12-16T14:56:57.406778+00:00",
+   "collected_at": "2026-12-16T18:56:56.946142+00:00",
    "jobs": [
     {
      "title": "Agribusiness Intern - Economist/Agronomist",
@@ -2065,7 +2048,7 @@
    ]
   },
   "Santander CIB": {
-   "collected_at": "2026-12-16T14:56:57.406778+00:00",
+   "collected_at": "2026-12-16T18:56:56.946142+00:00",
    "jobs": [
     {
      "title": "Werkstudent Inside Sales (w/m/d)",
@@ -2126,7 +2109,7 @@
    ]
   },
   "TD Securities": {
-   "collected_at": "2026-12-16T14:56:57.406778+00:00",
+   "collected_at": "2026-12-16T18:56:56.946142+00:00",
    "jobs": [
     {
      "title": "2028 Summer Analyst Program - Capital Markets (New York)",
@@ -2182,7 +2165,7 @@
    ]
   },
   "TP ICAP": {
-   "collected_at": "2026-12-16T14:56:57.406778+00:00",
+   "collected_at": "2026-12-16T18:56:56.946142+00:00",
    "jobs": [
     {
      "title": "Broker Trainee",
@@ -2391,7 +2374,7 @@
    ]
   },
   "Wells Fargo": {
-   "collected_at": "2026-12-16T14:56:57.406778+00:00",
+   "collected_at": "2026-12-16T18:56:56.946142+00:00",
    "jobs": []
   }
  }
