@@ -1,12 +1,30 @@
 {
- "updated": "2026-12-17T14:56:57.106047+00:00",
+ "updated": "2026-12-17T16:56:56.789012+00:00",
  "listings": {
   "BBVA": {
-   "collected_at": "2026-12-17T14:56:57.106047+00:00",
-   "jobs": []
+   "collected_at": "2026-12-17T16:56:56.789012+00:00",
+   "jobs": [
+    {
+     "title": "BECA EN ALM | DIRECCION FINANCIERA EN ESPAÑA",
+     "company": "BBVA",
+     "location": "28050, MADRID, Madrid",
+     "kind": "Stage",
+     "url": "https://bbva.wd3.myworkdayjobs.com/en-US/BBVA/job/28050-MADRID-Madrid/BECA-EN-ALM---DIRECCION-FINANCIERA-EN-ESPAA_JR00123025",
+     "published": "2026-12-17",
+     "score": 45,
+     "start_period": "",
+     "family": "Risk / Support",
+     "deadline": "",
+     "checked_at": "2026-12-17",
+     "source": "Workday career site · BBVA",
+     "published_inferred": false,
+     "description": "Excited to grow your career? BBVA is a global company with more than 160 years of history that operates in more than 25 countries where we serve more than 80 million customers. We are more than 121,000 professionals working in multidisciplinary teams with profiles as diverse as financiers, legal experts, data scientists, developers, engineers and designers. About the job: 🚀 ¡Buscamos Becario/a – Beca ALM (Dirección Financiera) en Madrid! ¿Quieres impulsar tu carrera en el corazón financiero de un gran banco y aprender desde dentro cómo se gestiona el balance y los riesgos estructurales de BBVA España? En el departamento de ALM ( Asset and Liability Management ) , integrado en la Dirección Financiera, buscamos a una persona con perfil analítico y financiero, motivada y con ganas de sumarse a un equipo estratégico. 📌 ¿Qué te ofrecemos? 📍 Ubicación: Madrid – Ciudad BBVA, Calle Azul, 4 ⏰ Horario: Lunes a viernes de 9:00 a 17:00 h ⏳ Duración: 6 meses 📆 Incorporación: Prevista para el 18 de Enero 🎓 ¿Qué aprenderás con nosotros? Queremos que esta beca sea un impulso real para tu perfil. Durante tu estancia adquirirás una visión integral y práctica de la gestión del riesgo de tipo de interés y liquidez del balance: Renta Fija y Derivados: Valoración de bonos (soberanos, de crédito, subordinados, Tier 1 y Tier 2), análisis de sensibilidad y duración, y uso de derivados como instrumentos de cobertura ( swaps , FRAs y acuerdos de tipos de interés). Gestión del Balance y Riesgos Estructurales: Interpretación de curvas de tipos de interés y análisis de su impacto en el margen financiero, el margen bruto y el valor económico de la entidad. Automatización y Datos: Mejora y automatización de reportes financieros y análisis cuantitativo de mercados. Comunicación Ejecutiva y Visión Estratégica: Preparación de información para el Comité de Activos y Pasivos (ALCO) e informes diarios de mercados dirigidos a la alta dirección. 🛠️ Tus funciones principales Te integrarás en el equipo de ALM de la Dirección Financiera en España para apoyar en la gestión y medición del riesgo de tipo de interés y liquidez del balance: Colaborar en el análisis y optimización de la sensibilidad del balance (margen financiero y valor económico). Realizar seguimiento de curvas de tipos de interés, spreads soberanos, pendientes de curvas y previsiones de políticas monetarias. Apoyar en la valoración de carteras de bonos y productos derivados de cobertura. Participar activamente en la automatización de procesos de cálculo y generación de reportes. Colaborar en la elaboración de informes periódicos, análisis de escenarios de mercado para el ALCO, informes diarios y reviews semanales de mercados. 👤 ¿Qué buscamos en ti? Estudiantes de últimos cursos en Finanzas, Matemáticas (con minor en Finanzas), ADE, Economía o titulaciones cuantitativas/financieras afines. Base en productos financieros de renta fija (bonos, sensibilidad, duración) e interés por productos derivados de cobertura ( swaps , FRAs). Dominio de Excel avanzado y conocimientos de Python . Se valorará muy positivamente experiencia o conocimiento de Bloomberg . Inglés nivel B2–C1 (capacidad para manejar documentación y realizar presentaciones en inglés). Perfil riguroso, analítico, con iniciativa y muchas ganas de aprender en un entorno dinámico. 📩 ¿Te interesa el reto? ¡Aplica ahora para sumarte a nuestro equipo! Skills:",
+     "employment": "Internship"
+    }
+   ]
   },
   "Barclays": {
-   "collected_at": "2026-12-17T14:56:57.106047+00:00",
+   "collected_at": "2026-12-17T16:56:56.789012+00:00",
    "jobs": [
     {
      "title": "Trading Analyst Summer Internship Program 2027 Mexico City",
@@ -266,11 +284,11 @@
    ]
   },
   "BlackRock · professionnels": {
-   "collected_at": "2026-12-17T14:56:57.106047+00:00",
+   "collected_at": "2026-12-17T16:56:56.789012+00:00",
    "jobs": []
   },
   "CIBC Capital Markets": {
-   "collected_at": "2026-12-17T14:56:57.106047+00:00",
+   "collected_at": "2026-12-17T16:56:56.789012+00:00",
    "jobs": [
     {
      "title": "Campus Event: In-Person Capital Markets Networking Night, Summer 2028 (Jan 7th, 2027)",
@@ -292,11 +310,11 @@
    ]
   },
   "Capital Group": {
-   "collected_at": "2026-12-17T14:56:57.106047+00:00",
+   "collected_at": "2026-12-17T16:56:56.789012+00:00",
    "jobs": []
   },
   "Citi": {
-   "collected_at": "2026-12-17T14:56:57.106047+00:00",
+   "collected_at": "2026-12-17T16:56:56.789012+00:00",
    "jobs": [
     {
      "title": "Banking - Capital Markets LatAm, Summer Analyst, New York City - US, 2028",
@@ -471,7 +489,7 @@
    ]
   },
   "Deutsche Bank": {
-   "collected_at": "2026-12-17T14:56:57.106047+00:00",
+   "collected_at": "2026-12-17T16:56:56.789012+00:00",
    "jobs": [
     {
      "title": "2027 Graduate Programme - DCM & Syndicate Analyst (f/m/x)",
@@ -527,7 +545,7 @@
    ]
   },
   "Euronext": {
-   "collected_at": "2026-12-17T14:56:57.106047+00:00",
+   "collected_at": "2026-12-17T16:56:56.789012+00:00",
    "jobs": [
     {
      "title": "Quantitative Research Intern – Factor Investing & Index Construction",
@@ -617,7 +635,7 @@
    ]
   },
   "FactSet": {
-   "collected_at": "2026-12-17T14:56:57.106047+00:00",
+   "collected_at": "2026-12-17T16:56:56.789012+00:00",
    "jobs": [
     {
      "title": "Client Solutions Associate - Enterprise Data Solutions - San Francisco, CA | Boston, MA | New York, NY (February 2027)",
@@ -792,11 +810,11 @@
    ]
   },
   "Fidelity International · professionnels": {
-   "collected_at": "2026-12-17T14:56:57.106047+00:00",
+   "collected_at": "2026-12-17T16:56:56.789012+00:00",
    "jobs": []
   },
   "ING": {
-   "collected_at": "2026-12-17T14:56:57.106047+00:00",
+   "collected_at": "2026-12-17T16:56:56.789012+00:00",
    "jobs": [
     {
      "title": "Market Intelligence Internship",
@@ -911,7 +929,7 @@
    "jobs": []
   },
   "MUFG": {
-   "collected_at": "2026-12-17T14:56:57.106047+00:00",
+   "collected_at": "2026-12-17T16:56:56.789012+00:00",
    "jobs": [
     {
      "title": "6 month Internship - Fixed Income Credit Sales: Jan - June 2027",
@@ -1035,11 +1053,11 @@
    ]
   },
   "Mizuho": {
-   "collected_at": "2026-12-17T14:56:57.106047+00:00",
+   "collected_at": "2026-12-17T16:56:56.789012+00:00",
    "jobs": []
   },
   "Murex": {
-   "collected_at": "2026-12-17T14:56:57.106047+00:00",
+   "collected_at": "2026-12-17T16:56:56.789012+00:00",
    "jobs": [
     {
      "title": "Trading Consultant Internship",
@@ -1078,7 +1096,7 @@
    ]
   },
   "NatWest Markets": {
-   "collected_at": "2026-12-17T14:56:57.106047+00:00",
+   "collected_at": "2026-12-17T16:56:56.789012+00:00",
    "jobs": [
     {
      "title": "NatWest Markets - Frankfurt Corporate Coverage Internship",
@@ -1219,7 +1237,7 @@
    ]
   },
   "OCBC Global Markets": {
-   "collected_at": "2026-12-17T14:56:57.106047+00:00",
+   "collected_at": "2026-12-17T16:56:56.789012+00:00",
    "jobs": [
     {
      "title": "Junior Credit Analyst/Trader - Global Markets Division",
@@ -1547,7 +1565,7 @@
    ]
   },
   "PIMCO": {
-   "collected_at": "2026-12-17T14:56:57.106047+00:00",
+   "collected_at": "2026-12-17T16:56:56.789012+00:00",
    "jobs": [
     {
      "title": "2027 MBA Summer Intern - Account Manager, London (Arabic, Dutch, Nordic, Hebrew Language Speaking)",
@@ -1841,7 +1859,7 @@
    ]
   },
   "RBC Capital Markets": {
-   "collected_at": "2026-12-17T14:56:57.106047+00:00",
+   "collected_at": "2026-12-17T16:56:56.789012+00:00",
    "jobs": [
     {
      "title": "2028 Capital Markets, Global Markets Sales & Trading Summer Analyst",
@@ -1880,7 +1898,7 @@
    ]
   },
   "RBC Capital Markets · professionnels": {
-   "collected_at": "2026-12-17T14:56:57.106047+00:00",
+   "collected_at": "2026-12-17T16:56:56.789012+00:00",
    "jobs": [
     {
      "title": "2028 Capital Markets, Global Markets Sales & Trading Summer Analyst",
@@ -1919,7 +1937,7 @@
    ]
   },
   "Rothschild & Co": {
-   "collected_at": "2026-12-17T14:56:57.106047+00:00",
+   "collected_at": "2026-12-17T16:56:56.789012+00:00",
    "jobs": [
     {
      "title": "Stage Risques de Marché - Janvier 2027",
@@ -1941,7 +1959,7 @@
    ]
   },
   "S&P Global Market Intelligence": {
-   "collected_at": "2026-12-17T14:56:57.106047+00:00",
+   "collected_at": "2026-12-17T16:56:56.789012+00:00",
    "jobs": [
     {
      "title": "Agribusiness Intern - Economist/Agronomist",
@@ -1997,7 +2015,7 @@
    ]
   },
   "Santander CIB": {
-   "collected_at": "2026-12-17T14:56:57.106047+00:00",
+   "collected_at": "2026-12-17T16:56:56.789012+00:00",
    "jobs": [
     {
      "title": "Werkstudent Inside Sales (w/m/d)",
@@ -2036,7 +2054,7 @@
    ]
   },
   "State Street": {
-   "collected_at": "2026-12-17T12:56:57.128393+00:00",
+   "collected_at": "2026-12-17T16:56:56.789012+00:00",
    "jobs": [
     {
      "title": "State Street Markets Entry-Level Rotational – Professional Development Program, Senior Associate",
@@ -2058,7 +2076,7 @@
    ]
   },
   "TD Securities": {
-   "collected_at": "2026-12-17T14:56:57.106047+00:00",
+   "collected_at": "2026-12-17T16:56:56.789012+00:00",
    "jobs": [
     {
      "title": "2028 Summer Analyst Program - Capital Markets (New York)",
@@ -2114,7 +2132,7 @@
    ]
   },
   "TP ICAP": {
-   "collected_at": "2026-12-17T14:56:57.106047+00:00",
+   "collected_at": "2026-12-17T16:56:56.789012+00:00",
    "jobs": [
     {
      "title": "Broker Trainee",
@@ -2306,7 +2324,7 @@
    ]
   },
   "Wells Fargo": {
-   "collected_at": "2026-12-17T14:56:57.106047+00:00",
+   "collected_at": "2026-12-17T16:56:56.789012+00:00",
    "jobs": []
   }
  }
