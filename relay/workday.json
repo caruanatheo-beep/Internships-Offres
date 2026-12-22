@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-22T12:56:57.913518+00:00",
+ "updated": "2026-12-22T16:56:57.452516+00:00",
  "listings": {
   "BBVA": {
-   "collected_at": "2026-12-22T12:56:57.913518+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": []
   },
   "Barclays": {
-   "collected_at": "2026-12-22T12:56:57.913518+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": [
     {
      "title": "Quantitative Analytics Analyst Graduate Programme 2027 Singapore",
@@ -249,11 +249,11 @@
    ]
   },
   "BlackRock · professionnels": {
-   "collected_at": "2026-12-22T12:56:57.913518+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": []
   },
   "CIBC Capital Markets": {
-   "collected_at": "2026-12-22T12:56:57.913518+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": [
     {
      "title": "2027 Summer Intern  Equity Research (Buy Side)  Chicago",
@@ -292,11 +292,11 @@
    ]
   },
   "Capital Group": {
-   "collected_at": "2026-12-22T02:56:56.969579+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": []
   },
   "Citi": {
-   "collected_at": "2026-12-22T12:56:57.913518+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": [
     {
      "title": "Markets – Sales and Trading, Internship, São Paulo - Brazil, 2027",
@@ -471,7 +471,7 @@
    ]
   },
   "Deutsche Bank": {
-   "collected_at": "2026-12-22T12:56:57.913518+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": [
     {
      "title": "2027 Graduate Programme - DCM & Syndicate Analyst (f/m/x)",
@@ -527,8 +527,25 @@
    ]
   },
   "Euronext": {
-   "collected_at": "2026-12-22T12:56:57.913518+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": [
+    {
+     "title": "Quant Research Intern",
+     "company": "Euronext",
+     "location": "Paris",
+     "kind": "Stage",
+     "url": "https://hrhub.wd3.myworkdayjobs.com/en-US/Euronext_Career_Page/job/Paris/Quant-Research-Intern_R30536",
+     "published": "2026-12-22",
+     "score": 100,
+     "start_period": "",
+     "family": "Quant / Research",
+     "deadline": "",
+     "checked_at": "2026-12-22",
+     "source": "Workday career site · Euronext",
+     "published_inferred": false,
+     "description": "We are seeking a highly motivated quantitative research intern to join our team. The ideal candidate will have a strong foundation in quantitative analysis and research methodologies, with an eagerness to apply their skills in a real-world setting. responsibilities: Assist in designing and implementing quantitative research projects. Collect, clean and analyse large data sets using statistical software and programming languages such as Python, R or MATLAB. Develop and test predictive models and algorithms. Collaborate with senior researchers to interpret data and draw actionable insights. Prepare reports, presentations and documentation to communicate findings clearly. Stay updated with the latest research techniques and industry trends. qualifications: Currently pursuing or recently completed a degree in mathematics, statistics, economics, data science, computer science or a related field. Strong analytical and problem-solving skills. Proficiency in statistical software and programming languages (Python, R, SAS, MATLAB etc.). Solid understanding of statistical methods and quantitative analysis. Excellent communication and teamwork abilities. Self-motivated with attention to detail. preferred skills: Experience with machine learning techniques. Knowledge of financial markets or industry-specific knowledge (optional). Familiarity with data visualisation tools such as Tableau or Power BI. Euronext Values Unity • We respect and value the people we work with • We are unified through a common purpose • We embrace diversity and strive for inclusion Integrity • We value transparency, communicate honestly and share information openly • We act with integrity in everything we do • We don’t hide our mistakes, and we learn from them Agility • We act with a sense of urgency and decisiveness • We are adaptable, responsive and embrace change • We take smart risks Energy • We are positively driven to make a difference and challenge the status quo • We focus on and encourage personal leadership • We motivate each other with our ambition Accountability • We deliver maximum value to our customers and stakeholders • We take ownership and are accountable for the outcome • We reward and celebrate performance We are proud to be an equal opportunity employer. We do not discriminate against individuals on the basis of race, gender, age, citizenship, religion, sexual orientation, gender identity or expression, disability, or any other legally protected factor. We value the unique talents of all our people, who come from diverse backgrounds with different personal experiences and points of view and we are committed to providing an environment of mutual respect. Additional Information This job description is only describing the main activities within a certain role and is not exhaustive. It does not prevent to add more tasks, projects.",
+     "employment": ""
+    },
     {
      "title": "Quantitative Research Intern – Factor Investing & Index Construction",
      "company": "Euronext",
@@ -544,23 +561,6 @@
      "source": "Workday career site · Euronext",
      "published_inferred": false,
      "description": "Quantitative Research Intern Are you ready to shape the future of capital markets? We are looking for a Quantitative Research Intern to join the Index team . The position will be based in Paris , and start as soon as possible, ideally January 2027. You will report to the Senior Quantitative Index Structurer . This is a six-month internship. You will primarily be responsible for: Contributing to the research and development of factor-based and quantitative index methodologies Performing empirical analyses and backtests using large financial datasets Exploring portfolio construction approaches aimed at improving diversification, robustness and investability Assisting in the study of transaction costs, liquidity constraints, market impact and portfolio capacity Researching risk modelling techniques, including covariance matrix estimation and factor risk models Implementing and evaluating optimisation-based approaches to portfolio and index construction Analysing the trade-offs between factor exposure, risk, turnover, diversification and implementation costs Documenting research findings and presenting results to the team Examples of Research Topics Depending on the candidate’s interests and ongoing projects, research topics may include: Portfolio construction for factor investing. Covariance matrix estimation and risk modelling. Risk budgeting and diversification methodologies. Convex optimization techniques for portfolio construction. Turnover reduction and rebalancing methodologies. Transaction cost and market impact modelling. Liquidity-aware portfolio construction. Capacity analysis of systematic investment strategies. Investability enhancements for quantitative indices. Your profile: Proficiency in Python Familiarity with probability, statistics, linear algebra and optimisation Coursework or exposure to one or more of: portfolio theory and asset pricing; factor investing and smart beta; statistical learning or machine learning; econometrics and time-series analysis; convex optimisation; market microstructure and transaction costs; risk modelling and portfolio construction (preferred, not required) Strong analytical and problem-solving skills Genuine interest in quantitative investing and financial markets Currently pursuing an Engineering degree or Master's degree in Quantitative Finance, Financial Engineering, Applied Mathematics, Statistics, Data Science, Computer Science, Physics or a related quantitative field Strong academic background in mathematics and statistics No prior professional experience required Join a company where market infrastructure is built on innovation - and where every innovation starts with a bold mind asking, \"What's next?\". At Euronext, we believe change is a starting point, not an obstacle. We look for people who see growth opportunities, think long term, and want to help shape capital markets for future generations. Working with us means: Being part of a European, international and diverse team - Collaborate across borders with talented colleagues connected by a shared ambition and purpose. Learning as you grow - Develop your skills through continuous learning, real responsibilities and flexible career paths that evolve with you. Having an impact - Contribute to projects that matter, in an agile and dynamic environment where your ideas help drive progress. Driving sustainability - Play an active role in building transparent, responsible and sustainable capital markets for the long term. Together, we don't just support markets - we help shape their future. Apply by submitting a CV in English. Euronext's Index team is dedicated to designing, developing and promoting innovative indices that serve as benchmarks for Europe's financial markets. Our team tackles complex challenges and delivers advanced solutions, driving the strategic growth of Euronext's index business. We collaborate to shape flagship products such as our blue-chip and benchmark indices for institutional and sell-side clients, drawing on our expertise in quantitative research, index structuring and client services. Join the Index team to contribute directly to the creation of market-leading indices, support clients in achieving their investment objectives, and develop your expertise in a fast-evolving sector. Join Euronext - Shape capital markets for future generations Euronext is the leading European capital market covering the entire capital markets value chain, from listing, trading, clearing, settlement and custody, to solutions for issuers and investors. We operate eight national stock exchanges, handling 25% of European lit equity trading. Our products include equities, FX, ETFs, bonds, derivatives, commodities and indices. Euronext also provides clearing and settlement services through Euronext Clearing and our network of Euronext Securities CSDs. In addition, Euronext runs MTS, one of Europe's leading electronic fixed income trading markets, and Nord Pool, the European power market. The company has a diverse domestic and international client base. Find out more about us at: Euronext.com Euronext Values Unity • We respect and value the people we work with • We are unified through a common purpose • We embrace diversity and strive for inclusion Integrity • We value transparency, communicate honestly and share information openly • We act with integrity in everything we do • We don’t hide our mistakes, and we learn from them Agility • We act with a sense of urgency and decisiveness • We are adaptable, responsive and embrace change • We take smart risks Energy • We are positively driven to make a difference and challenge the status quo • We focus on and encourage personal leadership • We motivate each other with our ambition Accountability • We deliver maximum value to our customers and stakeholders • We take ownership and are accountable for the outcome • We reward and celebrate performance We are proud to be an equal opportunity employer. We do not discriminate against individuals on the basis of race, gender, age, citizenship, religion, sexual orientation, gender identity or expression, disability, or any other legally protected factor. We value the unique talents of all our people, who come from diverse backgrounds with different personal experiences and points of view and we are committed to providing an environment of mutual respect. Additional Information This job description is only describing the main activities within a certain role and is not exhaustive. It does not prevent to add more tasks, projects.",
-     "employment": ""
-    },
-    {
-     "title": "Quant Analyst Intern",
-     "company": "Euronext",
-     "location": "Paris",
-     "kind": "Stage",
-     "url": "https://hrhub.wd3.myworkdayjobs.com/en-US/Euronext_Career_Page/job/Paris/Quant-Analyst-Intern_R29496",
-     "published": "2026-11-17",
-     "score": 100,
-     "start_period": "March 2026",
-     "family": "Quant / Research",
-     "deadline": "",
-     "checked_at": "2026-12-22",
-     "source": "Workday career site · Euronext",
-     "published_inferred": false,
-     "description": "Join us as a Quant Analyst Intern ! Are you ready to shape the future of capital markets? We’re seeking a Quant Analyst Intern to join our team in Paris , ideally for a 6 months internship starting in March 2026 . You will report to the Senior Manager - ETF Market Transformation. The ETF Quant Business Analyst intern will be joining a multicultural team based in Paris and with strong connections across Euronext location such as Milan and London. The ETF Team is tasked with the following mission: Maximize the yield, market share and revenue of Euronext ETF trading business. Management of trading fees and market making programs. Order book analysis and ETF market quality research. Client relationship with key trading participants such as global banks, retail brokers, market makers, prop trading firms. Business development projects for the expansion of ETF product offering and for the implementation of innovative ways to trade ETF on Euronext trading venues. You will be primarily responsible for: Participating in the quantitative analysis, simulation models, coordination with IT resources and development of software tools available to the ETF Team. Specifically: Scenario analysis and simulation models for the optimization of trading fees initiatives, across different clusters of trading members. Innovate pricing strategy for ETF clients via segmentation or new trading fee propositions, with the objective to maximize yield extraction while capturing additional trading volumes. Engagement with the IT infrastructure (connectivity, trading platform, market data) to run analysis of trading members’ activity and to coordinate project management developments. Adoption of tools available to the team (in-house or third-party) to further refine the software, reports, dashboards and outputs to drive business decisions. Your Profile Excellent academic background in Computer Science or Data Science. Degree in Math, Statistics, or Finance with software development skills are also very welcome. Experience in Software development and coding skills: Python and VBA are required. Knowledge of C++ strongly recommended. Excellent organizational skills, ability to solve problems and work effectively with tight time constraint. A first project management experience is a plus. Knowledge about financial markets are strong added values. Team player Fluency in English, another european language is a plus (French, Italian). Join Euronext – Shape capital markets for future generations Euronext is the leading European capital market covering the entire capital markets value chain, from listing, trading, clearing, settlement and custody, to solutions for issuers and investors. We operate seven national stock exchanges, handling 25% of European lit equity trading. Our products include equities, FX, ETFs, bonds, derivatives, commodities and indices. Euronext also provides clearing and settlement services through Euronext Clearing and our network of Euronext Securities CSDs. In addition, Euronext runs MTS, one of Europe’s leading electronic fixed income trading markets, and Nord Pool, the European power market. The company has a diverse domestic and international client base. Find out more about us at euronext.com Euronext Values Unity • We respect and value the people we work with • We are unified through a common purpose • We embrace diversity and strive for inclusion Integrity • We value transparency, communicate honestly and share information openly • We act with integrity in everything we do • We don’t hide our mistakes, and we learn from them Agility • We act with a sense of urgency and decisiveness • We are adaptable, responsive and embrace change • We take smart risks Energy • We are positively driven to make a difference and challenge the status quo • We focus on and encourage personal leadership • We motivate each other with our ambition Accountability • We deliver maximum value to our customers and stakeholders • We take ownership and are accountable for the outcome • We reward and celebrate performance We are proud to be an equal opportunity employer. We do not discriminate against individuals on the basis of race, gender, age, citizenship, religion, sexual orientation, gender identity or expression, disability, or any other legally protected factor. We value the unique talents of all our people, who come from diverse backgrounds with different personal experiences and points of view and we are committed to providing an environment of mutual respect. Additional Information This job description is only describing the main activities within a certain role and is not exhaustive. It does not prevent to add more tasks, projects.",
      "employment": ""
     },
     {
@@ -617,7 +617,7 @@
    ]
   },
   "FactSet": {
-   "collected_at": "2026-12-22T12:56:57.913518+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": [
     {
      "title": "Client Solutions Associate (Milan, Feb 2027)",
@@ -775,11 +775,11 @@
    ]
   },
   "Fidelity International · professionnels": {
-   "collected_at": "2026-12-22T12:56:57.913518+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": []
   },
   "ING": {
-   "collected_at": "2026-12-22T12:56:57.913518+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": [
     {
      "title": "Praktikant Transaction Service Sales – Wholesale Banking (w/m/d)",
@@ -835,15 +835,15 @@
    ]
   },
   "Invesco": {
-   "collected_at": "2026-12-22T12:56:57.913518+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": []
   },
   "LSEG": {
-   "collected_at": "2026-12-22T12:56:57.913518+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": []
   },
   "MUFG": {
-   "collected_at": "2026-12-22T12:56:57.913518+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": [
     {
      "title": "6 month Internship - Fixed Income Credit Sales: Jan - June 2027",
@@ -967,11 +967,11 @@
    ]
   },
   "Mizuho": {
-   "collected_at": "2026-12-22T12:56:57.913518+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": []
   },
   "Murex": {
-   "collected_at": "2026-12-22T02:56:56.969579+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": [
     {
      "title": "Trading Consultant Internship",
@@ -993,7 +993,7 @@
    ]
   },
   "NatWest Markets": {
-   "collected_at": "2026-12-22T12:56:57.913518+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": [
     {
      "title": "NatWest Markets - Frankfurt Corporate Coverage Internship",
@@ -1117,7 +1117,7 @@
    ]
   },
   "OCBC Global Markets": {
-   "collected_at": "2026-12-22T12:56:57.913518+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": [
     {
      "title": "Junior Credit Analyst/Trader - Global Markets Division",
@@ -1428,7 +1428,7 @@
    ]
   },
   "PIMCO": {
-   "collected_at": "2026-12-22T02:56:56.969579+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": [
     {
      "title": "2027 MBA Summer Intern - Account Manager, London (Arabic, Dutch, Nordic, Hebrew Language Speaking)",
@@ -1705,7 +1705,7 @@
    ]
   },
   "RBC Capital Markets": {
-   "collected_at": "2026-12-22T02:56:56.969579+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": [
     {
      "title": "2028 Capital Markets, Global Markets Sales & Trading Summer Analyst",
@@ -1744,7 +1744,7 @@
    ]
   },
   "RBC Capital Markets · professionnels": {
-   "collected_at": "2026-12-22T12:56:57.913518+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": [
     {
      "title": "2028 Capital Markets, Global Markets Sales & Trading Summer Analyst",
@@ -1783,7 +1783,7 @@
    ]
   },
   "Rothschild & Co": {
-   "collected_at": "2026-12-22T12:56:57.913518+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": [
     {
      "title": "Stage Risques de Marché - Janvier 2027",
@@ -1805,7 +1805,7 @@
    ]
   },
   "S&P Global Market Intelligence": {
-   "collected_at": "2026-12-22T12:56:57.913518+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": [
     {
      "title": "Agribusiness Intern - Economist/Agronomist",
@@ -1861,7 +1861,7 @@
    ]
   },
   "Santander CIB": {
-   "collected_at": "2026-12-22T12:56:57.913518+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": [
     {
      "title": "Werkstudent Inside Sales (w/m/d)",
@@ -1900,7 +1900,7 @@
    ]
   },
   "State Street": {
-   "collected_at": "2026-12-22T02:56:56.969579+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": [
     {
      "title": "State Street Markets Entry-Level Rotational – Professional Development Program, Senior Associate",
@@ -1922,7 +1922,7 @@
    ]
   },
   "TD Securities": {
-   "collected_at": "2026-12-22T12:56:57.913518+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": [
     {
      "title": "2028 Summer Analyst Program - Capital Markets (New York)",
@@ -1978,7 +1978,7 @@
    ]
   },
   "TP ICAP": {
-   "collected_at": "2026-12-22T12:56:57.913518+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": [
     {
      "title": "Broker Trainee",
@@ -2153,7 +2153,7 @@
    ]
   },
   "Wells Fargo": {
-   "collected_at": "2026-12-22T12:56:57.913518+00:00",
+   "collected_at": "2026-12-22T16:56:57.452516+00:00",
    "jobs": []
   }
  }
