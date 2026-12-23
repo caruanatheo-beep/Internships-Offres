@@ -95,19 +95,20 @@ h2{margin:0;font-size:15px;line-height:1.4}
 .card:hover{--band:28%;border-color:#88aea3;box-shadow:0 10px 24px #25392d1f}
 .card h3{transition:color .15s}
 .card:hover h3{color:#165d4e}
-.card-employer{grid-area:1/1;display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:12px}
+.card-employer{grid-area:1/1;display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:12px}
 .card .logo{width:46px;height:46px;border:0;border-radius:11px;background:#fff;box-shadow:0 2px 6px #1c2b2324;transition:transform .2s ease-out}
 .card .logo img{width:35px;height:35px}
 .card .initials{font-size:13px}
 .card-team{display:grid;min-width:0}
+@media(min-width:621px){.card .company,.card .family{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;line-height:17px}.card .family{line-height:14px;margin-top:2px}}
 .card h3{align-self:start;block-size:2lh;margin:10px 0 0;font-size:16px;font-weight:650;line-height:22px;letter-spacing:-.015em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.facts{display:grid;grid-template:22px 20px/auto minmax(0,1fr) auto;align-items:center;gap:4px 10px}
+.facts{display:grid;grid-template:22px 20px/minmax(0,1fr) auto;align-items:center;gap:4px 10px}
 .fact{display:flex;align-items:center;gap:6px;min-width:0;font-size:13px;line-height:18px;font-weight:550;color:#3c4d44}
-.fact-location{grid-area:1/2/2/4}
-.fact-start{grid-area:2/1/3/3}
-.card:has(.card-variants:not([hidden])) .fact-location{grid-column-end:3}
-.card-variants{grid-area:1/3;justify-self:end}
-.card .date{grid-area:2/3}
+.fact-location{grid-area:1/1/2/3}
+.fact-start{grid-area:2/1}
+.card:has(.card-variants:not([hidden])) .fact-location{grid-column-end:2}
+.card-variants{grid-area:1/2;justify-self:end}
+.card .date{grid-area:2/2}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
   .card:hover{transform:translateY(-2px)}
   .card:hover .logo{transform:scale(1.07)}
@@ -128,6 +129,7 @@ h2{margin:0;font-size:15px;line-height:1.4}
   .card .date{grid-area:1/3;align-self:center}
   .card h3{grid-area:2/2/3/4;margin-top:4px}
   .fact-location{grid-area:3/2/4/4}
+  .card:has(.card-variants:not([hidden])) .fact-location{grid-column-end:3}
   .card-variants{grid-area:3/3/5/4;place-self:end}
   .fact-start{grid-area:4/2/5/4}
   .card:has(.card-variants:not([hidden])) .fact-start{grid-column-end:3}
@@ -150,10 +152,6 @@ h2{margin:0;font-size:15px;line-height:1.4}
   line-height:16px;
   white-space:nowrap;
 }
-.kind[data-kind="Stage"]{background:#deefe7;color:#1d5748}
-.kind[data-kind="VIE"]{background:#e1ecf8;color:#244e77}
-.kind[data-kind="Graduate"]{background:#eee8f6;color:#544172}
-.kind[data-kind="Junior"]{background:#dbe9e4;color:#31584a}
 .card:has(.card-link:focus-visible){outline:2px solid #165d4e;outline-offset:2px}
 .card-link{color:inherit;text-decoration:none}
 .card-link:focus-visible{outline:none}
@@ -442,10 +440,6 @@ footer{padding:18px 0 8px;border-top:1px solid var(--line);color:var(--muted);fo
   .date{color:#a4b2aa}
   .date.is-new{background:#1f3a30;color:#9fdcc4}
   .kind{background:#26302b;color:#cdd9d2}
-  .kind[data-kind="Stage"]{background:#1d3a2f;color:#93d8bb}
-  .kind[data-kind="VIE"]{background:#1d2e42;color:#9cc4ef}
-  .kind[data-kind="Graduate"]{background:#2e2640;color:#c7b4ea}
-  .kind[data-kind="Junior"]{background:#1f3530;color:#a2d2c0}
   .card-variants summary,.source-feeds summary{background:#222b26;border-color:#323e37;color:#9fdcc4}
   .card-variants[open] summary,.card-variants summary:hover,.source-feeds[open] summary,.source-feeds summary:hover{background:#1f3a30}
   .skeleton-card span{background:linear-gradient(90deg,#222a26 0,#2c3631 50%,#222a26 100%);background-size:200% 100%}
@@ -486,7 +480,9 @@ footer{padding:18px 0 8px;border-top:1px solid var(--line);color:var(--muted);fo
 .sort-options{border:0;background:transparent;padding:0;gap:2px}
 .sort-options button{border-radius:999px}
 .sort-options button[aria-pressed="true"]{background:#eaf3ee;border-color:transparent;color:var(--accent)}
-@media(max-width:620px){.card .kind[data-kind]{background:var(--paper)}}
+/* One pill for every contract type: the band already carries the colour. */
+.card .kind{background:var(--paper);color:#2f3b35}
+@media(prefers-color-scheme:dark){.card .kind{color:#dbe4df}}
 .date.is-new{background:transparent;padding:0}
 @media(prefers-color-scheme:dark){
   body::before{background:none}

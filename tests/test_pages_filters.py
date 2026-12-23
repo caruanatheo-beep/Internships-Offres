@@ -144,7 +144,7 @@ def test_offer_cards_keep_the_same_height_with_long_fields(screen, width):
     assert cards.first.locator('h3').evaluate(
         'h => h.offsetHeight === 2 * parseFloat(getComputedStyle(h).lineHeight)'
     )
-    for selector in ('.logo', '.company', 'h3', '.fact-location', '.fact-start'):
+    for selector in ('.logo', '.kind', 'h3', '.fact-location', '.fact-start'):
         offsets = cards.evaluate_all('''(cards, selector) => cards.map(card =>
             card.querySelector(selector).getBoundingClientRect().top - card.getBoundingClientRect().top
         )''', selector)
@@ -418,4 +418,23 @@ def test_cards_share_one_height_and_keep_their_content_inside(screen,width,colum
     assert len(report['heights'])==1,report
     assert report['columns']==columns
     assert not report['clashes'],report['clashes']
+    if width>620:  # The contract type stays at the right of the band, level with the logo.
+        assert page.locator('.card').evaluate_all('''cards => cards.every(card => {
+          const [outer,kind,logo]=[card,...card.querySelectorAll('.kind,.logo')].map(node => node.getBoundingClientRect());
+          const [pill,mark]=kind.left>logo.left?[kind,logo]:[logo,kind];
+          return Math.abs(outer.right-pill.right-17)<=1&&Math.abs((pill.top+pill.bottom)/2-(mark.top+mark.bottom)/2)<=1;
+        })''')
     assert report['papers']==(['rgb(23, 28, 26)'] if scheme=='dark' else ['rgb(255, 255, 255)'])
+
+
+@pytest.mark.parametrize('scheme',['light','dark'])
+def test_contract_types_share_one_pill_colour(screen,scheme):
+    page,data=screen
+    base=data['offers'][0]
+    data['offers']=[dict(base,kind=kind,title=title,url=f'https://careers.example.com/{title}')
+                    for kind,title in (('Stage','A'),('VIE','B'),('Graduate','C'),('Graduate','Junior D'))]
+    page.emulate_media(color_scheme=scheme)
+    page.evaluate('load()')
+    styles=page.locator('.card .kind').evaluate_all(
+        'nodes => nodes.map(node => getComputedStyle(node).color+getComputedStyle(node).backgroundColor)')
+    assert len(styles)==4 and len(set(styles))==1
