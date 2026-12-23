@@ -3308,6 +3308,7 @@ def _career_page_jobs(company: str, config: tuple[str, str, str]) -> list[Opport
     last_error: requests.RequestException | None = None
     listing_failures = 0
     closure: _SourceClosedError | None = None
+    maintenance = False
     successful_pages = 0
     direct_links = 0
     visited: set[str] = set()
@@ -3446,6 +3447,8 @@ def _career_page_jobs(company: str, config: tuple[str, str, str]) -> list[Opport
                                 and candidate not in listings):
                             listings.append(candidate)
                 closure = closure or _announced_closure(html)
+                maintenance = maintenance or bool(re.search(
+                    r"(?:site|application|page|service)\s+est\s+en\s+cours\s+de\s+maintenance", _plain_text(html), re.I))
                 links_to_process: list[tuple[str, str]] = []
                 current_heading = ""
                 if company == "La Banque Postale":
@@ -3517,6 +3520,8 @@ def _career_page_jobs(company: str, config: tuple[str, str, str]) -> list[Opport
         raise last_error
     if closure and not direct_links:
         raise closure
+    if maintenance and not direct_links:
+        raise ValueError("site carrière en maintenance (annonce de l'employeur)")
     if successful_pages and not direct_links and company not in {"Fidelity International", "Nomura"} | VERIFIED_SUCCESSFACTORS:
         raise ValueError("aucun lien d'offre directe dans les pages carrières publiques")
     detail_errors: list[Exception] = []

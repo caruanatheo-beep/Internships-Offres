@@ -96,3 +96,12 @@ def test_jobteaser_accepts_every_public_language():
     assert (job.company, job.location) == ("DWS", "Frankfurt")
     assert m._jobteaser_from_sitemap_url(
         f"https://www.jobteaser.com/de/job-offers/{uid}-commerzbank-ag-trainee-capital-markets").company == "Commerzbank"
+
+
+@pytest.mark.parametrize("company", ["Crédit Mutuel / CIC", "La Française"])
+def test_maintenance_page_is_named_as_such(monkeypatch, company):
+    page = "<p>Cette application est en cours de maintenance.</p>"
+    monkeypatch.setattr(m.requests, "get", lambda *a, **k: SimpleNamespace(
+        raise_for_status=lambda: None, text=page, content=page.encode(), status_code=200, headers={}))
+    with pytest.raises(ValueError, match="en maintenance"):
+        m._career_page_jobs(company, m.CAREER_LISTINGS[company])
