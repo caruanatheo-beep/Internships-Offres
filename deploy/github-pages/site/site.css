@@ -463,7 +463,7 @@ footer{padding:18px 0 8px;border-top:1px solid var(--line);color:var(--muted);fo
 .sort-options button[aria-pressed="true"]{background:#eaf3ee;border-color:transparent;color:var(--accent)}
 /* One pill for every contract type: the band already carries the colour. */
 .card .kind{background:var(--paper);color:#2f3b35}
-@media(prefers-color-scheme:dark){.card .kind{color:#dbe4df}}
+@media(prefers-color-scheme:dark){.card .kind{background:#ffffff24;color:#f2f6f4}}
 .date.is-new{background:transparent;padding:0}
 @media(prefers-color-scheme:dark){
   body::before{background:none}
