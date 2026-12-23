@@ -457,7 +457,7 @@ def test_phone_cards_show_city_only_and_unknown_start_is_explicit(screen):
 
 
 @pytest.mark.parametrize('scheme',['light','dark'])
-@pytest.mark.parametrize('width,columns',[(320,1),(390,1),(768,2),(1024,3),(1440,4),(1920,5)])
+@pytest.mark.parametrize('width,columns',[(320,1),(390,1),(768,2),(1024,3),(1440,3),(1920,3)])
 def test_cards_share_one_height_and_keep_their_content_inside(screen,width,columns,scheme):
     page,data=screen
     base=data['offers'][0]
@@ -490,6 +490,14 @@ def test_cards_share_one_height_and_keep_their_content_inside(screen,width,colum
     assert len(report['heights'])==1,report
     assert report['columns']==columns
     assert not report['clashes'],report['clashes']
+    # The desk sits on the employer's baseline and is clearly lighter.
+    assert page.locator('.card').evaluate_all('''cards => cards.every(card => {
+      const base=node => {const mark=document.createElement('span');mark.style.cssText='display:inline-block;width:0;height:0';
+        node.prepend(mark);const y=mark.getBoundingClientRect().bottom;mark.remove();return y};
+      const [company,family]=[card.querySelector('.company'),card.querySelector('.family')];
+      return family.offsetTop>=card.querySelector('.card-team').offsetTop+20
+        || Math.abs(base(company)-base(family))<.6&&getComputedStyle(company).fontWeight-getComputedStyle(family).fontWeight>=200;
+    })''')
     # Logo above contract type, both centred on the side band.
     assert page.locator('.card').evaluate_all('''cards => cards.every(card => {
       const [outer,kind,logo]=[card,card.querySelector('.kind'),card.querySelector('.logo')].map(node => node.getBoundingClientRect());
