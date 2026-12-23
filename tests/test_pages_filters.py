@@ -144,7 +144,7 @@ def test_offer_cards_keep_the_same_height_with_long_fields(screen, width):
     assert cards.first.locator('h3').evaluate(
         'h => h.offsetHeight === 2 * parseFloat(getComputedStyle(h).lineHeight)'
     )
-    for selector in ('.card-employer', 'h3', '.facts'):
+    for selector in ('.logo', '.company', 'h3', '.fact-location', '.fact-start'):
         offsets = cards.evaluate_all('''(cards, selector) => cards.map(card =>
             card.querySelector(selector).getBoundingClientRect().top - card.getBoundingClientRect().top
         )''', selector)
@@ -156,7 +156,7 @@ def test_offer_cards_keep_the_same_height_with_long_fields(screen, width):
         const date = start.getBoundingClientRect();
         const location = start.previousElementSibling.getBoundingClientRect();
         const card = start.closest('.card').getBoundingClientRect();
-        return date.right <= card.right && Math.abs(date.top - location.top) <= 1;
+        return date.right <= card.right && location.right <= card.right && date.top >= location.bottom - 1;
     }''')
     facts = cards.first.locator('.fact').all_inner_texts()
     assert [text.replace('\xa0', ' ').strip() for text in facts] == ['Paris', 'Début : 2027-04']
@@ -297,10 +297,10 @@ def test_load_more_replaces_pagination(screen):
     base=data['offers'][0]
     data['offers']=[dict(base,title=f'Offre {i}',url=f'https://careers.example.com/{i}') for i in range(120)]
     page.evaluate('load()')
-    assert page.locator('.card').count()==50
+    assert page.locator('.card').count()==48
     assert page.locator('#count').inner_text()=='120 offres'
     page.locator('#more').click()
-    assert page.locator('.card').count()==100
+    assert page.locator('.card').count()==96
     page.locator('#more').click()
     assert page.locator('.card').count()==120 and page.locator('#more').is_hidden()
 
@@ -384,3 +384,38 @@ def test_phone_cards_show_city_only_and_unknown_start_is_explicit(screen):
     page.set_viewport_size({'width':390,'height':844})
     assert location.inner_text()=='Londres / Paris'
     assert location.get_attribute('title')=='Londres · Royaume-Uni / Paris · France'
+
+
+@pytest.mark.parametrize('scheme',['light','dark'])
+@pytest.mark.parametrize('width,columns',[(320,1),(390,1),(768,2),(1024,3),(1440,4),(1920,4)])
+def test_cards_share_one_height_and_keep_their_content_inside(screen,width,columns,scheme):
+    page,data=screen
+    base=data['offers'][0]
+    long=dict(title='Global Markets Sales and Trading Internship with a very long programme name '*2,
+              company='Banque de Test Corporate & Investment Bank International',
+              location='New York · États-Unis / Londres · Royaume-Uni',start='3e trimestre 2027')
+    data['offers']=[dict(base,**(long if i%2 else {}),url=f'https://careers.example.com/{i}') for i in range(8)]
+    data['offers']+=[dict(base,company='Autre',title=f'Sales Programme (May class, {lang} Speaker)',url=f'https://careers.example.com/{lang}')
+                     for lang in ('Thai','Japanese')]
+    page.emulate_media(color_scheme=scheme)
+    page.set_viewport_size({'width':width,'height':900})
+    page.evaluate('load()')
+    page.locator('.card-variants:not([hidden])').wait_for()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    report=page.locator('.card').evaluate_all("""cards => ({
+      heights:[...new Set(cards.map(card => card.offsetHeight))],
+      columns:new Set(cards.map(card => card.offsetLeft)).size,
+      papers:[...new Set(cards.map(card => getComputedStyle(card).backgroundColor))],
+      clashes:cards.flatMap(card => {
+        const outer=card.getBoundingClientRect();
+        const boxes=[...card.querySelectorAll('.logo,.kind,.company,.family,.date,h3,.fact-location,.fact-start,summary')]
+          .map(node => [node.className||node.tagName,node.getBoundingClientRect()]).filter(([,box]) => box.width&&box.height);
+        const out=boxes.filter(([,box]) => box.left<outer.left||box.right>outer.right+.5||box.top<outer.top||box.bottom>outer.bottom+.5).map(([name]) => name+' outside');
+        for (const [i,[name,a]] of boxes.entries()) for (const [other,b] of boxes.slice(i+1))
+          if (a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1) out.push(name+' over '+other);
+        return out;
+      })})""")
+    assert len(report['heights'])==1,report
+    assert report['columns']==columns
+    assert not report['clashes'],report['clashes']
+    assert report['papers']==(['rgb(23, 28, 26)'] if scheme=='dark' else ['rgb(255, 255, 255)'])

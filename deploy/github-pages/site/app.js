@@ -43,7 +43,7 @@ let resultsAnimation;
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const touchScreen = matchMedia("(pointer: coarse)").matches;
 const sheetLayout = matchMedia("(max-width: 760px)");
-const size = 50;
+const size = 48; // Fills the last row with two, three or four columns.
 const filterViews = new Map();
 let openFilter = null;
 const initialQuery = new URLSearchParams(location.search);
@@ -239,6 +239,28 @@ function resetFilters() {
   for (const id of controls) clearControl(id);
   changed(true);
 }
+const tints = new Map();
+// The dominant vivid colour of a logo; black and white logos keep the neutral band.
+function companyTint(img) {
+  if (tints.has(img.src)) return tints.get(img.src);
+  let tint = "";
+  try {
+    const side = 32, canvas = document.createElement("canvas"); canvas.width = canvas.height = side;
+    const context = canvas.getContext("2d", {willReadFrequently: true}); context.drawImage(img, 0, 0, side, side);
+    const data = context.getImageData(0, 0, side, side).data, groups = new Map();
+    for (let i = 0; i < data.length; i += 4) {
+      const rgb = [data[i], data[i + 1], data[i + 2]];
+      if (data[i + 3] < 200 || Math.max(...rgb) - Math.min(...rgb) < 50) continue;
+      const key = rgb.map(value => value >> 5).join(), group = groups.get(key) || [0, 0, 0, 0];
+      rgb.forEach((value, index) => { group[index] += value; }); group[3] += 1; groups.set(key, group);
+    }
+    const vivid = ([r, g, b, n]) => (Math.max(r, g, b) - Math.min(r, g, b)) / n * Math.sqrt(n);
+    const best = [...groups.values()].filter(group => group[3] > 12).sort((a, b) => vivid(b) - vivid(a))[0];
+    if (best) tint = `rgb(${best.slice(0, 3).map(sum => Math.round(sum / best[3])).join(",")})`;
+  } catch { /* The neutral band stays. */ }
+  tints.set(img.src, tint);
+  return tint;
+}
 function fillCard(entry, today) {
   const j = entry.job, href = safeLink(j.url); if (!href) return null;
   const card = $("offer-template").content.firstElementChild.cloneNode(true);
@@ -278,7 +300,10 @@ function fillCard(entry, today) {
   img.hidden = true;
   if (/^logos\/[a-zA-Z0-9._-]+\.png$/.test(j.logo)) {
     img.loading = "eager";
-    img.onload = () => { img.hidden = false; initials.hidden = true; };
+    img.onload = () => {
+      img.hidden = false; initials.hidden = true;
+      const tint = companyTint(img); if (tint) card.style.setProperty("--company", tint);
+    };
     img.src = j.logo;
   }
   if (grouped) {
