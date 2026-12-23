@@ -6706,7 +6706,18 @@ _LOCATION_COUNTRIES = {
     "Belgique": "BE|BEL|Belgium|Belgique",
     # No two-letter code: "CO" is also the Colorado state abbreviation.
     "Colombie": "COL|Colombia|Colombie",
+    "Norvège": "NOR|Norway|Norvege", "Finlande": "Finland|Finlande", "Autriche": "Austria|Autriche",
+    "Tchéquie": "CZ|CZE|Czech Republic|Czechia|Republique tcheque|Tchequie", "Grèce": "Greece|Grece",
+    "Malaisie": "MYS|Malaysia|Malaisie", "Indonésie": "IDN|Indonesia|Indonesie",
+    "Viêt Nam": "VNM|Vietnam|Viet Nam", "Philippines": "PHL|Philippines",
+    "Arabie saoudite": "SAU|Saudi Arabia|Arabie saoudite", "Turquie": "Turkey|Turkiye|Turquie",
+    "Afrique du Sud": "ZAF|South Africa|Afrique du Sud", "Nouvelle-Zélande": "NZL|New Zealand|Nouvelle Zelande",
 }
+_US_STATES = {_offer_search_text(name) for name in (
+    "Alabama|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Illinois|Indiana|Iowa|Kansas|Kentucky|"
+    "Louisiana|Maryland|Massachusetts|Michigan|Minnesota|Missouri|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|"
+    "North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|"
+    "Texas|Utah|Vermont|Virginia|West Virginia|Wisconsin|Wyoming").split("|")}
 _LOCATION_CITIES = {
     "Paris": ("France", ""), "Montrouge": ("France", ""), "La Défense": ("France", ""),
     "Courbevoie": ("France", ""), "Puteaux": ("France", ""), "Nanterre": ("France", ""),
@@ -6730,6 +6741,9 @@ _LOCATION_CITIES = {
     "Singapour": ("Singapour", "Singapore"), "Hong Kong": ("Hong Kong", ""),
     "Shanghai": ("Chine", ""), "Pékin": ("Chine", "Beijing"), "Tokyo": ("Japon", ""),
     "Séoul": ("Corée du Sud", "Seoul"), "Taipei": ("Taïwan", ""),
+    "Hô Chi Minh-Ville": ("Viêt Nam", "Ho Chi Minh City|Ho Chi Minh"), "Jakarta": ("Indonésie", ""),
+    "Kuala Lumpur": ("Malaisie", "Menara OCBC"), "Prague": ("Tchéquie", "Praha"), "Oslo": ("Norvège", ""),
+    "Helsinki": ("Finlande", ""), "Vienne": ("Autriche", "Vienna|Wien"), "Mönchengladbach": ("Allemagne", "Monchengladbach|Mnchengladbach"),
     "Dubaï": ("Émirats arabes unis", "Dubai"), "Doha": ("Qatar", ""),
     "Sydney": ("Australie", ""), "Mumbai": ("Inde", "Bombay"), "Casablanca": ("Maroc", ""),
     "Monaco": ("Monaco", ""), "Santiago": ("Chili", ""), "São Paulo": ("Brésil", "Sao Paulo"),
@@ -6799,18 +6813,32 @@ def _display_offer_location(value: str) -> str:
                     city += f" {number}{'er' if number == 1 else 'e'}"
             result.append(city if city == country else f"{city} · {country}")
         return " / ".join(result)
+    if not matches and re.search(r"\bile de france\b", key) and countries <= {"France"}:
+        return "Île-de-France · France"
+    # "Hong Kong Japan" lists two offices: keep each one under its own country.
+    named = sorted((found.start(), country) for alias, country in _LOCATION_COUNTRY_NAMES.items()
+                   if len(alias) > 3 and (found := re.search(r"(?<!\w)" + re.escape(alias) + r"(?!\w)", key)))
+    if len({country for _, country in named}) > 1 and not re.search(r"[,;|()]", value) and not re.sub(
+            "|".join(sorted((re.escape(alias) for alias in _LOCATION_COUNTRY_NAMES if len(alias) > 3), key=len, reverse=True))
+            + r"|\b(?:and|et|or|ou)\b", "", key).strip():
+        return " / ".join(dict.fromkeys(country for _, country in named))
     if len(countries) == 1:
         country = next(iter(countries))
-        rest = [part.strip() for part in parts if part.strip() and _offer_search_text(part) not in _LOCATION_COUNTRY_NAMES]
+        # A region that only repeats the country ("Northern Switzerland") adds nothing.
+        repeated = re.compile(r"(?<!\w)(?:" + "|".join(re.escape(alias) for alias, name in _LOCATION_COUNTRY_NAMES.items()
+                                                       if name == country and len(alias) > 3) + r")(?!\w)")
+        rest = [part.strip() for part in parts if part.strip() and _offer_search_text(part) not in _LOCATION_COUNTRY_NAMES
+                and not repeated.search(_offer_search_text(part))]
         if key in {"sgp head office", "sg head office"}:
             return "Singapour"
-        if key in {"ile de france", "idf"}:
-            return "Île-de-France · France"
         return f"{', '.join(rest)} · {country}" if rest else country
     if key in {"ile de france", "idf"}:
         return "Île-de-France · France"
     if not matches and re.search(r"\b(?:corp|head office)\b", key):
         return "Non précisé"
+    if not countries and (key in _US_STATES or re.search(
+            r",\s*(?:A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[AT]|W[AIVY])$", value)):
+        return f"{value} · États-Unis"
     return value
 
 

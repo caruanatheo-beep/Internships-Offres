@@ -51,7 +51,7 @@ def test_known_cities_countries_codes_and_districts(raw,expected):
     ('Paris, Texas, United States','Paris, Texas · États-Unis'),
     ('Singapore, United States','Singapore, United States'),
     ('Springfield, Illinois, United States','Springfield, Illinois · États-Unis'),
-    ('Hong Kong Japan','Hong Kong Japan'),('Boston, IN, India','Boston · Inde'),
+    ('Boston, IN, India','Boston · Inde'),
     ('Stafford','Stafford'),('Unknown City','Unknown City'),
 ])
 def test_multiple_locations_and_conflicting_country_evidence_are_not_invented(raw,expected):
@@ -119,3 +119,14 @@ def test_missing_location_falls_back_to_the_city_ending_the_title():
 ])
 def test_english_ordinal_start_dates_are_translated(raw, expected):
     assert jobs._display_offer_date(raw) == expected
+
+
+@pytest.mark.parametrize('source,expected',[
+    ('Hong Kong Japan','Hong Kong / Japon'),('Hong Kong, Hong Kong','Hong Kong'),('Czech Republic','Tchéquie'),
+    ('Jakarta','Jakarta · Indonésie'),('Hô Chi Minh','Hô Chi Minh-Ville · Viêt Nam'),('Greenwich, CT','Greenwich, CT · États-Unis'),
+    ('North Carolina','North Carolina · États-Unis'),('Switzerland - Northern Switzerland','Suisse'),
+    ('Ile-de-France - France','Île-de-France · France'),('OCBC Malaysia, Menara OCBC','Kuala Lumpur · Malaisie'),
+    ('Mönchengladbach','Mönchengladbach · Allemagne'),('Glomfjord, Nordland, Norway','Glomfjord, Nordland · Norvège'),
+])
+def test_every_place_is_filed_under_one_known_country(source,expected):
+    assert jobs._display_offer_location(source)==expected

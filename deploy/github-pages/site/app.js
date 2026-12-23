@@ -21,12 +21,13 @@ function placeOptions(list) {
       if (city !== country && !seen.has("c:" + city)) { entry.cities.set(city, (entry.cities.get(city) || 0) + 1); seen.add("c:" + city); }
     }
   }
-  const options = [];
-  for (const [country, entry] of [...countries].filter(([, e]) => e.count >= 2).sort((a, b) => b[1].count - a[1].count || a[0].localeCompare(b[0], "fr"))) {
-    options.push({value: "p:" + country, name: country, count: entry.count, child: false});
-    const cities = [...entry.cities].filter(([, count]) => count >= 2).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "fr"));
+  const options = [], ranked = list => [...list].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "fr"));
+  for (const [country, entry] of [...countries].sort((a, b) => b[1].count - a[1].count || a[0].localeCompare(b[0], "fr"))) {
+    options.push({value: "p:" + country, name: country, child: false, rare: false});
+    const cities = ranked(entry.cities);
     if (cities.length > 1 || cities.length === 1 && cities[0][1] < entry.count) {
-      for (const [city, count] of cities) options.push({value: "c:" + city, name: city, count, child: true});
+      // A city with a single offer only shows up when it is searched for.
+      for (const [city, count] of cities) options.push({value: "c:" + city, name: city, child: true, rare: count < 2});
     }
   }
   return options;
@@ -42,99 +43,173 @@ let sortMode = "rank";
 let resultsAnimation;
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const touchScreen = matchMedia("(pointer: coarse)").matches;
-const sheetLayout = matchMedia("(max-width: 760px)");
+const phoneLayout = matchMedia("(max-width: 760px)");
 const size = 60; // Fills the last row with two to five columns.
 const filterViews = new Map();
 let openFilter = null;
 const initialQuery = new URLSearchParams(location.search);
+// Links shared before the contract filter stopped mixing in the city.
+if (/^Stages (Paris|International)$/.test(initialQuery.get("contrat") || "")) {
+  if (initialQuery.get("contrat") === "Stages Paris" && !initialQuery.has("lieu")) initialQuery.set("lieu", "c:Paris");
+  initialQuery.set("contrat", "Stage");
+}
 let pendingQuery = initialQuery;
+const glide = "cubic-bezier(.22,1,.36,1)";
+function animate(node, frames, options) {
+  if (reduceMotion.matches || !node.animate) return null;
+  return node.animate(frames, {easing: glide, fill: "backwards", ...options});
+}
 function enhanceFilter(select) {
-  const field = select.parentElement;
+  const field = select.parentElement, veil = $("menu-veil"), short = $(select.id + "-label").textContent;
   const trigger = document.createElement("button"), value = document.createElement("span");
-  const chevron = document.createElement("span"), menu = document.createElement("div");
+  const chevron = document.createElement("span"), menu = document.createElement("div"), list = document.createElement("div");
   trigger.type = "button"; trigger.id = select.id + "-trigger"; trigger.className = "filter-trigger";
   value.id = select.id + "-value"; chevron.className = "filter-chevron"; chevron.setAttribute("aria-hidden", "true");
   trigger.append(value, chevron);
   menu.id = select.id + "-menu"; menu.className = "filter-menu"; menu.hidden = true;
-  menu.setAttribute("role", "listbox"); menu.setAttribute("aria-labelledby", select.id + "-label");
+  list.id = select.id + "-list"; list.className = "filter-options";
+  list.setAttribute("role", "listbox"); list.setAttribute("aria-label", short);
+  let finder = null;
+  if (select.id === "place") {
+    const row = document.createElement("label"), icon = document.querySelector("#offers-view .search-icon").cloneNode(true);
+    finder = document.createElement("input"); finder.type = "text"; finder.autocomplete = "off";
+    finder.placeholder = "Pays ou ville"; finder.setAttribute("aria-label", "Chercher un pays ou une ville");
+    finder.setAttribute("aria-controls", list.id); row.className = "filter-finder"; icon.classList.remove("search-icon");
+    row.append(icon, finder); menu.append(row);
+    finder.addEventListener("input", () => { narrow(); highlight(shownItems()[0]); });
+  }
+  const none = document.createElement("p"); none.className = "filter-none"; none.textContent = "Aucun lieu trouvé"; none.hidden = true;
+  menu.append(list, none);
   trigger.setAttribute("role", "combobox"); trigger.setAttribute("aria-haspopup", "listbox");
-  trigger.setAttribute("aria-expanded", "false"); trigger.setAttribute("aria-controls", menu.id);
-  trigger.setAttribute("aria-labelledby", select.id + "-label " + value.id);
+  trigger.setAttribute("aria-expanded", "false"); trigger.setAttribute("aria-controls", list.id);
   $(select.id + "-label").htmlFor = trigger.id;
   field.append(trigger, menu); select.hidden = true;
-  let active = 0, typed = "", typedAt = 0;
-  const isOpen = () => !menu.hidden;
-  function highlight(index, scroll = true) {
-    active = Math.max(0, Math.min(index, menu.children.length - 1));
-    for (const [i, option] of [...menu.children].entries()) option.classList.toggle("is-highlighted", i === active);
-    if (isOpen() && menu.children[active]) {
-      trigger.setAttribute("aria-activedescendant", menu.children[active].id);
-      if (scroll) menu.children[active].scrollIntoView({block:"nearest"});
+  let active = null, typed = "", typedAt = 0, opened = false, leaving = null, counts = new Map();
+  const items = () => [...list.children], shownItems = () => items().filter(item => !item.hidden);
+  const holder = () => finder && document.activeElement === finder ? finder : trigger;
+  function highlight(item, scroll = true) {
+    active = item || null;
+    for (const option of items()) option.classList.toggle("is-highlighted", option === active);
+    for (const node of [trigger, finder]) node?.removeAttribute("aria-activedescendant");
+    if (opened && active) {
+      holder().setAttribute("aria-activedescendant", active.id);
+      if (scroll) list.scrollTop = Math.max(Math.min(list.scrollTop, active.offsetTop), active.offsetTop + active.offsetHeight - list.clientHeight);
     }
   }
-  function close() {
-    menu.hidden = true; trigger.setAttribute("aria-expanded", "false");
+  // Choices without any offer for the other active filters stay out of the way.
+  function narrow() {
+    const query = finder ? normalize(finder.value) : "";
+    items().forEach((item, index) => {
+      const option = select.options[index], count = counts.get(option.value) || 0;
+      item.querySelector(".option-count").textContent = count;
+      item.setAttribute("aria-label", `${item.firstElementChild.textContent}, ${count} offre${count > 1 ? "s" : ""}`);
+      item.hidden = query ? !index || !count || !normalize(item.firstElementChild.textContent).includes(query)
+        : Boolean(index) && index !== select.selectedIndex && (!count || Boolean(option.dataset.rare));
+    });
+    none.hidden = shownItems().length > 0;
+  }
+  function close({instant = false, delay = 0} = {}) {
+    if (!opened) return;
+    opened = false; trigger.setAttribute("aria-expanded", "false");
     trigger.removeAttribute("aria-activedescendant"); field.classList.remove("is-open");
     if (openFilter === api) openFilter = null;
     typed = "";
+    const phone = phoneLayout.matches, done = () => { leaving = null; menu.hidden = true; if (!openFilter) { veil.hidden = true; document.body.classList.remove("menu-open"); } };
+    leaving = instant ? null : animate(menu, [{opacity: 1, transform: "none"}, phone ? {opacity: 1, transform: "translateY(100%)"} : {opacity: 0, transform: "translateY(-8px)"}],
+      {duration: phone ? 240 : 150, delay, easing: "ease-in", fill: "both"});
+    if (!leaving) return done();
+    const motion = leaving;
+    if (phone) animate(veil, [{opacity: 1}, {opacity: 0}], {duration: 240, delay, fill: "both"});
+    motion.onfinish = () => { if (leaving === motion) { done(); motion.cancel(); for (const item of veil.getAnimations()) item.cancel(); } };
   }
   function sync() {
-    value.textContent = select.selectedOptions[0]?.textContent || "";
+    value.textContent = select.value ? select.selectedOptions[0].dataset.name || select.selectedOptions[0].textContent : short;
+    trigger.setAttribute("aria-label", `${short} : ${select.selectedOptions[0]?.textContent || ""}`);
+    trigger.title = select.value ? value.textContent : "";
     trigger.classList.toggle("is-selected", Boolean(select.value));
-    for (const [i, option] of [...menu.children].entries()) option.setAttribute("aria-selected", String(i === select.selectedIndex));
+    items().forEach((item, index) => item.setAttribute("aria-selected", String(index === select.selectedIndex)));
   }
-  function choose(index) {
-    select.selectedIndex = index; close(); sync();
-    select.dispatchEvent(new Event("change", {bubbles:true})); trigger.focus();
+  function choose(item) {
+    if (!item) return;
+    select.selectedIndex = items().indexOf(item); sync();
+    select.dispatchEvent(new Event("change", {bubbles: true}));
+    // Leave the tick on screen for a moment, then fold the panel away.
+    close({delay: 110}); trigger.focus({preventScroll: true});
   }
   function open() {
-    if (openFilter) openFilter.close();
-    menu.hidden = false; trigger.setAttribute("aria-expanded", "true"); field.classList.add("is-open");
-    menu.style.maxHeight = "";
-    const box = field.getBoundingClientRect(), height = menu.getBoundingClientRect().height;
-    // Keep the 6px menu gap and an 8px viewport margin.
-    const below = window.innerHeight - box.bottom - 14, above = box.top - 14;
-    const opensUp = below < height && above > below;
-    menu.classList.toggle("opens-up", opensUp);
-    menu.style.maxHeight = Math.max(0, Math.min(height, opensUp ? above : below)) + "px";
-    openFilter = api; highlight(select.selectedIndex);
+    const previous = openFilter, before = previous?.box();
+    if (previous) previous.close({instant: true});
+    if (leaving) { leaving.cancel(); leaving = null; for (const item of veil.getAnimations()) item.cancel(); }
+    const phone = phoneLayout.matches;
+    counts = facetCounts(select); if (finder) finder.value = "";
+    menu.hidden = false; opened = true; openFilter = api;
+    trigger.setAttribute("aria-expanded", "true"); field.classList.add("is-open");
+    narrow();
+    veil.hidden = !phone; document.body.classList.toggle("menu-open", phone);
+    list.style.maxHeight = "";
+    const box = field.getBoundingClientRect();
+    menu.classList.toggle("opens-right", box.right - menu.offsetWidth < 12);
+    if (!phone) list.style.maxHeight = Math.max(120, Math.min(384, innerHeight - box.bottom - 44 - (finder ? 52 : 0))) + "px";
+    if (finder && !touchScreen) finder.focus({preventScroll: true});
+    highlight(items()[select.selectedIndex]);
+    const now = menu.getBoundingClientRect(), moving = before && !phone;
+    if (phone) {
+      animate(menu, [{transform: "translateY(100%)"}, {transform: "none"}], {duration: 340});
+      animate(veil, [{opacity: 0}, {opacity: 1}], {duration: 220});
+    } else if (moving) {
+      // Switching filters slides the same panel to its new place and size.
+      animate(menu, [{transform: `translateX(${before.left - now.left}px)`, height: before.height + "px"}, {transform: "none", height: now.height + "px"}], {duration: 320});
+    } else {
+      animate(menu, [{opacity: 0, height: "56px", transform: "translateY(-10px)"}, {opacity: 1, offset: .45}, {opacity: 1, height: now.height + "px", transform: "none"}], {duration: 320});
+    }
+    const first = shownItems().filter(item => item.offsetTop + item.offsetHeight > list.scrollTop).slice(0, 10);
+    first.forEach((item, index) => animate(item, [{opacity: 0, transform: `translateY(${phone ? 14 : -8}px)`}, {opacity: 1, transform: "none"}],
+      {duration: 260, delay: (phone ? 90 : moving ? 30 : 50) + index * 18}));
   }
   function refresh() {
-    close(); menu.replaceChildren();
+    close({instant: true}); list.replaceChildren();
     for (const [i, option] of [...select.options].entries()) {
-      const item = document.createElement("div"); item.id = select.id + "-option-" + i;
-      item.className = "filter-option" + (option.dataset.child ? " is-child" : "");
-      item.setAttribute("role", "option"); item.textContent = option.textContent;
-      item.addEventListener("click", () => choose(i));
-      item.addEventListener("pointermove", () => highlight(i, false)); menu.append(item);
+      const item = document.createElement("div"), name = document.createElement("span"), count = document.createElement("span");
+      item.id = select.id + "-option-" + i;
+      item.className = "filter-option" + (option.dataset.child ? " is-child" : ""); item.setAttribute("role", "option");
+      name.className = "option-name"; name.textContent = option.textContent; count.className = "option-count";
+      item.append(name, count);
+      item.addEventListener("click", () => choose(item));
+      item.addEventListener("pointermove", () => { if (opened && active !== item) highlight(item, false); }); list.append(item);
     }
     sync();
   }
-  const api = {close, sync, refresh};
-  trigger.addEventListener("click", () => isOpen() ? close() : open());
-  trigger.addEventListener("keydown", (event) => {
-    if (event.key === "Tab") {close(); return;}
-    if (event.key === "Escape") {if (isOpen()) event.preventDefault(); close(); return;}
-    if (["ArrowDown", "ArrowUp", "Home", "End", "Enter", " "].includes(event.key)) {
+  const api = {close, sync, refresh, box: () => menu.getBoundingClientRect()};
+  trigger.addEventListener("click", () => opened ? close() : open());
+  // The search field of the panel shares the keyboard behaviour of the button.
+  function keys(event) {
+    const typing = event.target === finder;
+    if (event.key === "Tab") { if (typing) trigger.focus({preventScroll: true}); close(); return; }
+    if (event.key === "Escape") { if (opened) event.preventDefault(); close(); trigger.focus({preventScroll: true}); return; }
+    if (["ArrowDown", "ArrowUp", "Enter"].includes(event.key) || !typing && ["Home", "End", " "].includes(event.key)) {
       event.preventDefault();
-      const wasOpen = isOpen(); if (!wasOpen) open();
-      if (event.key === "Home") highlight(0);
-      else if (event.key === "End") highlight(menu.children.length - 1);
+      const wasOpen = opened; if (!wasOpen) open();
+      const list = shownItems(), at = list.indexOf(active);
+      if (event.key === "Home") highlight(list[0]);
+      else if (event.key === "End") highlight(list[list.length - 1]);
       else if (wasOpen && ["Enter", " "].includes(event.key)) choose(active);
-      else if (wasOpen) highlight(active + (event.key === "ArrowDown" ? 1 : -1));
-    } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
-      event.preventDefault(); if (!isOpen()) open();
+      else if (wasOpen) highlight(list[Math.max(0, Math.min(list.length - 1, at + (event.key === "ArrowDown" ? 1 : -1)))]);
+    } else if (!typing && event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault(); if (!opened) open();
+      if (finder) { finder.focus({preventScroll: true}); finder.value += event.key; narrow(); highlight(shownItems()[0]); return; }
       typed = Date.now() - typedAt > 700 ? event.key : typed + event.key; typedAt = Date.now();
-      const choices = [...select.options];
-      const match = choices.findIndex(option => normalize(option.textContent).startsWith(normalize(typed)));
-      if (match >= 0) highlight(match);
+      const match = shownItems().find(item => normalize(item.firstElementChild.textContent).startsWith(normalize(typed)));
+      if (match) highlight(match);
     }
-  });
+  }
+  trigger.addEventListener("keydown", keys); finder?.addEventListener("keydown", keys);
   filterViews.set(select.id, api); refresh();
 }
 document.addEventListener("pointerdown", (event) => {
-  if (openFilter && !event.target.closest(".filter-field.is-open")) openFilter.close();
+  // Pressing another filter hands the panel over instead of closing it first.
+  if (openFilter && !event.target.closest(".filter-field.is-open, .filter-trigger")) openFilter.close();
 });
+phoneLayout.addEventListener("change", () => openFilter?.close({instant: true}));
 function safeLink(value) {
   try { const u = new URL(value); return u.protocol === "https:" && !u.username && !u.password ? u.href : null; }
   catch { return null; }
@@ -157,11 +232,20 @@ const baseTitle = (title) => {
   const base = title.replace(/\s*\([^()]*\)\s*$/u, "").replace(/[\s,;:–-]+$/u, "").trim();
   return base !== title.trim() && base.length >= 8 ? base : "";
 };
+// Text used on every keystroke and count, computed once per loaded offer.
+const prepared = new WeakMap();
+function prepare(job) {
+  if (!prepared.has(job)) {
+    const base = baseTitle(job.title);
+    prepared.set(job, {base, key: [job.company, normalize(base), job.location, job.start, job.kind].join("|"),
+      text: normalize(job.title + " " + job.company + " " + job.location + " " + (job.location_source || ""))});
+  }
+  return prepared.get(job);
+}
 function groupVariants(list) {
   const groups = new Map(), result = [];
   for (const job of list) {
-    const base = baseTitle(job.title);
-    const key = [job.company, normalize(base), job.location, job.start, job.kind].join("|");
+    const {base, key} = prepare(job);
     const group = base && groups.get(key);
     if (group) { group.variants.push(job); continue; }
     const entry = {job, base, variants: [job]};
@@ -170,30 +254,33 @@ function groupVariants(list) {
   }
   return result;
 }
+function daysBefore(today, days) {
+  const date = new Date(today + "T12:00:00Z"); date.setUTCDate(date.getUTCDate() - days);
+  return date.toISOString().slice(0, 10);
+}
+const periods = {daily: 0, weekly: 6, monthly: 29};
+// One rule per control, shared by the list and by the numbers shown in the menus.
+const rules = {
+  search: value => { const terms = normalize(value).split(/\s+/).filter(Boolean); return job => terms.every(term => prepare(job).text.includes(term)); },
+  category: value => job => job.kind === value,
+  place: value => job => matchesPlace(job, value),
+  family: value => job => job.family === value,
+  period: value => { const today = parisToday(), first = daysBefore(today, periods[value] ?? 0); return job => job.published >= first && job.published <= today; },
+  start: value => job => Boolean(job.start_month) && job.start_month >= value,
+};
+function matching(except) {
+  const tests = controls.filter(id => id !== except && $(id).value.trim()).map(id => rules[id]($(id).value));
+  return offers.filter(job => tests.every(test => test(job)));
+}
+// Offers behind each choice given the other filters, variants grouped as in the list.
+function facetCounts(select) {
+  const pool = matching(select.id);
+  return new Map([...select.options].map(({value}) => [value, groupVariants(value ? pool.filter(rules[select.id](value)) : pool).length]));
+}
 function filteredOffers() {
-  const terms = normalize($("search").value).split(/\s+/).filter(Boolean);
-  const today = parisToday();
-  const week = new Date(today + "T12:00:00Z"); week.setUTCDate(week.getUTCDate() - 6);
-  const first = week.toISOString().slice(0,10);
-  const selected = offers.filter((j) => terms.every((t) => normalize(j.title + " " + j.company + " " + j.location + " " + (j.location_source || "")).includes(t))
-    && (!$("category").value || j.categories.includes($("category").value))
-    && matchesPlace(j, $("place").value)
-    && (!$("family").value || j.family === $("family").value)
-    && (!$("start").value || j.start_month && j.start_month >= $("start").value)
-    && (!$("period").value || $("period").value === "daily" && j.published === today
-      || $("period").value === "weekly" && j.published >= first && j.published <= today));
+  const selected = matching();
   if (sortMode === "recent") selected.sort((a,b) => b.published.localeCompare(a.published));
   return groupVariants(selected);
-}
-function activeFilters() {
-  const active = [];
-  const search = $("search").value.trim();
-  if (search) active.push({id: "search", label: "« " + search + " »"});
-  for (const id of selects) if ($(id).value) {
-    const option = $(id).selectedOptions[0];
-    active.push({id, label: option?.dataset.name || option?.textContent || $(id).value});
-  }
-  return active;
 }
 function clearControl(id) {
   if (id === "search") $("search").value = "";
@@ -208,32 +295,6 @@ function writeUrl() {
   if (target !== location.pathname + location.search + location.hash) {
     try { history.replaceState(history.state, "", target); } catch { /* Sandboxed previews may refuse URL updates. */ }
   }
-}
-function renderActiveFilters(active, total) {
-  const bar = $("active-filters");
-  bar.hidden = !active.length;
-  const fragment = document.createDocumentFragment();
-  for (const filter of active) {
-    const chip = document.createElement("button");
-    chip.type = "button"; chip.className = "filter-chip";
-    chip.setAttribute("aria-label", "Retirer le filtre " + filter.label);
-    const text = document.createElement("span"); text.textContent = filter.label;
-    const mark = document.createElement("span"); mark.setAttribute("aria-hidden", "true"); mark.textContent = "×";
-    chip.append(text, mark);
-    chip.addEventListener("click", () => { clearControl(filter.id); changed(true); ($("active-filters").querySelector("button") || $("search")).focus(); });
-    fragment.append(chip);
-  }
-  if (active.length > 1) {
-    const reset = document.createElement("button");
-    reset.type = "button"; reset.className = "filter-reset"; reset.textContent = "Tout effacer";
-    reset.addEventListener("click", () => { resetFilters(); $("search").focus(); });
-    fragment.append(reset);
-  }
-  bar.replaceChildren(fragment);
-  const count = active.filter(filter => filter.id !== "search").length;
-  $("filters-count").hidden = !count; $("filters-count").textContent = String(count);
-  $("filters-toggle").setAttribute("aria-label", count ? `Filtres, ${count} actif${count > 1 ? "s" : ""}` : "Filtres");
-  $("sheet-apply").textContent = total ? `Voir ${total} offre${total > 1 ? "s" : ""}` : "Aucune offre";
 }
 function resetFilters() {
   for (const id of controls) clearControl(id);
@@ -355,7 +416,7 @@ function render(animateResults = false, append = false) {
   $("shown").textContent = total > shown ? `${shown} affichées sur ${total}` : "";
   $("more").hidden = total <= shown;
   $("more").textContent = `Afficher ${Math.min(size, total - shown)} offres de plus`;
-  renderActiveFilters(activeFilters(), total);
+  $("reset").hidden = !controls.some(id => $(id).value.trim());
   writeUrl();
 }
 function changed(animate) {
@@ -386,23 +447,27 @@ async function load() {
     if (!Array.isArray(data.offers)) throw new Error("schema");
     offers = data.offers;
     const family = $("family").value, start = $("start").value, place = $("place").value;
-    options("family", [...new Set(offers.map(j=>j.family).filter(Boolean))].sort().map(v=>[v,v]));
+    const families = new Map();
+    for (const job of offers) if (job.family) families.set(job.family, (families.get(job.family) || 0) + 1);
+    options("family", [...families].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "fr")).map(([name]) => [name, name]));
     $("place").replaceChildren($("place").options[0]);
     for (const item of placeOptions(offers)) {
       const option = document.createElement("option");
       option.value = item.value; option.dataset.name = item.name;
       if (item.child) option.dataset.child = "1";
-      // Native pickers cannot indent, so child cities get a visual prefix there.
-      option.textContent = (item.child && touchScreen ? " " : "") + `${item.name} (${item.count})`;
+      if (item.rare) option.dataset.rare = "1";
+      option.textContent = item.name;
       $("place").append(option);
     }
     filterViews.get("place")?.refresh();
     $("place").value = place;
     if ($("place").selectedIndex < 0) $("place").selectedIndex = 0;
-    const months = new Set(offers.map(j=>j.start_month).filter(Boolean));
+    const months = new Set(offers.map(j=>j.start_month).filter(Boolean)), used = new Set(months);
     const now = new Date();
     for (let n=0;n<24;n++) months.add(new Date(Date.UTC(now.getFullYear(),now.getMonth()+n,1)).toISOString().slice(0,7));
-    options("start", [...months].sort().map(v=>[v,new Intl.DateTimeFormat("fr-FR",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(v+"-01T12:00:00Z"))]));
+    options("start", [...months].sort().map(v=>[v,"Dès " + new Intl.DateTimeFormat("fr-FR",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(v+"-01T12:00:00Z"))]));
+    // Months in which no offer starts are only kept for shared links.
+    for (const option of $("start").options) if (option.value && !used.has(option.value)) option.dataset.rare = "1";
     $("family").value = family; $("start").value = start;
     if ($("family").selectedIndex < 0) $("family").selectedIndex = 0;
     if ($("start").selectedIndex < 0) $("start").selectedIndex = 0;
@@ -417,33 +482,11 @@ async function load() {
   }
   finally { loading = false; }
 }
-// Bottom sheet for filters on phones; the same panel stays inline on wider screens.
-const panel = $("filter-panel"), backdrop = $("sheet-backdrop"), toggle = $("filters-toggle");
-const sheetOpen = () => panel.classList.contains("is-open");
-function openSheet() {
-  panel.classList.add("is-open"); backdrop.hidden = false; document.body.classList.add("sheet-open");
-  panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true");
-  toggle.setAttribute("aria-expanded", "true"); $("filters-close").focus();
-}
-function closeSheet(returnFocus = true) {
-  if (!sheetOpen()) return;
-  if (openFilter) openFilter.close();
-  panel.classList.remove("is-open"); backdrop.hidden = true; document.body.classList.remove("sheet-open");
-  panel.removeAttribute("role"); panel.removeAttribute("aria-modal");
-  toggle.setAttribute("aria-expanded", "false");
-  if (returnFocus) toggle.focus({preventScroll:true});
-}
-toggle.addEventListener("click", () => sheetOpen() ? closeSheet() : openSheet());
-$("filters-close").addEventListener("click", () => closeSheet());
-$("sheet-apply").addEventListener("click", () => { closeSheet(); $("count").scrollIntoView({block:"nearest"}); });
-$("sheet-reset").addEventListener("click", () => resetFilters());
-backdrop.addEventListener("click", () => closeSheet());
-sheetLayout.addEventListener("change", () => closeSheet(false));
+$("reset").addEventListener("click", () => { resetFilters(); $("search").focus({preventScroll: true}); });
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape" || event.defaultPrevented) return;
   const variants = document.querySelector(".card-variants[open]");
-  if (variants) { variants.open = false; variants.querySelector("summary").focus(); return; }
-  if (sheetOpen()) closeSheet();
+  if (variants) { variants.open = false; variants.querySelector("summary").focus(); }
 });
 document.addEventListener("click", (event) => {
   for (const details of document.querySelectorAll(".card-variants[open]")) if (!details.contains(event.target)) details.open = false;
@@ -461,7 +504,7 @@ $("more").addEventListener("click", () => {
 });
 applyQuery(["search", "category", "period"]);
 if (initialQuery.get("tri") === "recent") sortMode = "recent";
-if (!touchScreen) for (const id of selects) enhanceFilter($(id));
+for (const id of selects) enhanceFilter($(id));
 load();
 setInterval(() => { if (!document.hidden) load(); }, 5 * 60 * 1000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });

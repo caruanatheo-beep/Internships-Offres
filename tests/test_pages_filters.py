@@ -57,7 +57,11 @@ def screen(browser):
 
 def choose(page,field,text):
     page.locator('#'+field+'-trigger').click()
-    page.locator('#'+field+'-menu').get_by_role('option',name=text,exact=True).click()
+    page.locator('#'+field+'-menu .filter-option:visible',has=page.get_by_text(text,exact=True)).click()
+
+
+def label(page,field):
+    return page.locator('#'+field+'-trigger').inner_text().strip()
 
 
 def test_click_selection_reset_and_contract_are_connected_to_offers(screen):
@@ -68,7 +72,7 @@ def test_click_selection_reset_and_contract_are_connected_to_offers(screen):
     assert page.locator('.card h3').inner_text()=='Assistant Sales'
     assert page.locator('#family-trigger').get_attribute('aria-expanded')=='false'
     assert page.locator('#family-trigger').inner_text()=='Sales'
-    choose(page,'family','Tous métiers')
+    choose(page,'family','Tous les métiers')
     assert page.locator('.card').count()==2
     choose(page,'category','Graduate / Junior')
     assert page.locator('.card h3').inner_text()=='Portfolio Graduate'
@@ -80,7 +84,7 @@ def test_keyboard_selection_escape_tab_and_typeahead(screen):
     trigger.focus();trigger.press('ArrowDown');trigger.press('End');trigger.press('Enter')
     assert page.locator('.card h3').inner_text()=='Assistant Sales'
     trigger.press('ArrowUp');trigger.press('Home');trigger.press('Escape')
-    assert trigger.inner_text()=='Sales'
+    assert label(page,'family')=='Sales'
     assert trigger.get_attribute('aria-activedescendant') is None
     trigger.press('Enter');trigger.press('Home');trigger.press('Enter')
     assert page.locator('.card').count()==2
@@ -97,18 +101,19 @@ def test_only_one_menu_and_outside_click_closes_it(screen):
     page.locator('#category-trigger').click()
     assert page.locator('[role="listbox"]:visible').count()==1
     assert page.locator('#family-trigger').get_attribute('aria-expanded')=='false'
-    page.locator('#offers-view h1').click()
-    assert page.locator('[role="listbox"]:visible').count()==0
+    page.locator('#count').click()
+    assert page.locator('[role="listbox"][aria-label="Métier"]').evaluate('el => el.closest(".filter-menu").getAnimations().length>0||el.closest(".filter-menu").hidden')
+    assert page.locator('#category-trigger').get_attribute('aria-expanded')=='false'
 
 
 def test_dynamic_start_dates_and_publication_filter(screen):
     page,_=screen
-    choose(page,'start','juin 2027')
+    choose(page,'start','Dès juin 2027')
     assert page.locator('.card h3').inner_text()=='Portfolio Graduate'
     choose(page,'start','Tous les débuts')
     choose(page,'period','Aujourd’hui')
     assert page.locator('.card h3').inner_text()=='Assistant Sales'
-    choose(page,'period','Toutes publications')
+    choose(page,'period','Toutes les dates')
     assert page.locator('.card').count()==2
 
 
@@ -120,7 +125,7 @@ def test_reloading_data_preserves_selection_or_falls_back_when_removed(screen):
     assert page.locator('.card').count()==1
     data['offers']=data['offers'][1:]
     page.evaluate('load()')
-    assert page.locator('#family-trigger').inner_text()=='Tous métiers'
+    assert label(page,'family')=='Métier'
     assert page.locator('.card h3').inner_text()=='Portfolio Graduate'
 
 
@@ -183,8 +188,8 @@ def test_filter_motion_respects_user_preference_and_does_not_animate_typing(scre
     result = page.evaluate('''() => {
         document.querySelector('#family-trigger').click();
         const menu = document.querySelector('#family-menu');
-        const menuAnimation = getComputedStyle(menu).animationName;
-        [...menu.children].find(option => option.textContent === 'Sales').click();
+        const menuAnimation = menu.getAnimations().length;
+        [...menu.querySelectorAll('.filter-option')].find(option => option.firstElementChild.textContent === 'Sales').click();
         const grid = document.querySelector('#offers');
         const filterAnimation = grid.getAnimations().length;
         const search = document.querySelector('#search');
@@ -192,12 +197,14 @@ def test_filter_motion_respects_user_preference_and_does_not_animate_typing(scre
         search.dispatchEvent(new Event('input'));
         return {menuAnimation, filterAnimation, typingAnimation: grid.getAnimations().length};
     }''')
-    assert result == {
-        'menuAnimation': 'surface-enter' if motion == 'no-preference' else 'none',
-        'filterAnimation': int(motion == 'no-preference'),
-        'typingAnimation': 0,
-    }
+    moving = int(motion == 'no-preference')
+    assert result == {'menuAnimation': moving, 'filterAnimation': moving, 'typingAnimation': 0}
     assert page.locator('.card h3').inner_text() == 'Assistant Sales'
+    # The panel really goes away once its exit has played, and can be reopened at once.
+    page.locator('#family-menu').wait_for(state='hidden')
+    page.locator('#family-trigger').click(); page.locator('#family-trigger').click(); page.locator('#family-trigger').click()
+    page.locator('#family-menu').wait_for(state='visible')
+    assert page.locator('#family-trigger').get_attribute('aria-expanded') == 'true'
 
 
 def test_visible_page_automatically_updates_timestamp_and_keeps_filters(screen):
@@ -235,28 +242,33 @@ def test_browser_back_forward_cache_restoration_refreshes_data(screen):
     page.get_by_role('heading',name='Publication après restauration',exact=True).wait_for()
 
 
-def test_date_menu_fits_short_mobile_viewport_and_keyboard_scrolls_options(screen):
-    page,_=screen
-    page.set_viewport_size({'width':390,'height':500})
-    page.locator('#filters-toggle').click()
+@pytest.mark.parametrize('width,height',[(390,500),(1024,420)])
+def test_date_menu_fits_short_viewport_and_keyboard_scrolls_options(screen,width,height):
+    page,data=screen
+    base=data['offers'][0]
+    data['offers']=[dict(base,start_month=f'2027-{month:02}',url=f'https://careers.example.com/{month}') for month in range(1,13)]
+    page.emulate_media(reduced_motion='reduce')
+    page.set_viewport_size({'width':width,'height':height})
+    page.evaluate('load()')
     trigger=page.locator('#start-trigger')
     trigger.click()
     menu=page.locator('#start-menu')
     box=menu.bounding_box()
-    assert box['y']>=0 and box['y']+box['height']<=500
-    assert box['x']>=0 and box['x']+box['width']<=390
+    assert box['y']>=0 and box['y']+box['height']<=height
+    assert box['x']>=0 and box['x']+box['width']<=width
     trigger.press('End')
     active=trigger.get_attribute('aria-activedescendant')
     option=page.locator('#'+active).bounding_box()
     assert option['y']>=box['y'] and option['y']+option['height']<=box['y']+box['height']
     trigger.press('Escape')
+    assert menu.is_hidden()
 
 
 def test_popup_hover_does_not_scroll_page(screen):
     page,_=screen
     page.locator('#family-trigger').click()
     before=page.evaluate('window.scrollY')
-    page.locator('#family-menu').get_by_role('option',name='Sales',exact=True).hover()
+    page.locator('#family-menu').get_by_text('Sales',exact=True).hover()
     assert page.evaluate('window.scrollY')==before
 
 
@@ -272,24 +284,32 @@ def test_location_search_accepts_normalized_and_original_city_names(screen):
 
 def test_filters_are_shareable_removable_and_restored_from_the_url(screen):
     page,_=screen
+    assert page.locator('#reset').is_hidden()
     choose(page,'family','Sales')
     page.locator('#search').fill('assistant')
     page.locator('[data-sort="recent"]').click()
     url=page.url
     assert 'metier=Sales' in url and 'q=assistant' in url and 'tri=recent' in url
-    chips=page.locator('#active-filters .filter-chip')
-    assert [chip.locator('span').first.inner_text() for chip in chips.all()]==['« assistant »','Sales']
-    assert page.locator('#active-filters .filter-reset').is_visible()
     page.goto(url,wait_until='networkidle')
     page.locator('.card').first.wait_for()
-    assert page.locator('#family-trigger').inner_text()=='Sales'
+    assert label(page,'family')=='Sales'
     assert page.locator('#search').input_value()=='assistant'
     assert page.locator('[data-sort="recent"]').get_attribute('aria-pressed')=='true'
-    page.get_by_role('button',name='Retirer le filtre Sales').click()
+    choose(page,'family','Tous les métiers')
     assert page.locator('.card').count()==1 and 'metier=' not in page.url
-    page.locator('#search').fill('')
-    assert page.locator('#active-filters').is_hidden()
+    page.locator('#reset').click()
+    assert page.locator('#reset').is_hidden() and page.locator('#search').input_value()==''
     assert page.locator('.card').count()==2
+
+
+@pytest.mark.parametrize('old,place',[('Stages+Paris','Paris'),('Stages+International','Lieu')])
+def test_links_shared_with_the_former_contract_names_still_work(screen,old,place):
+    page,_=screen
+    page.goto(BASE+'?contrat='+old,wait_until='networkidle')
+    page.locator('.card').first.wait_for()
+    assert label(page,'category')=='Stages'
+    assert label(page,'place') in {place,'Lieu'}
+    assert page.locator('.card h3').inner_text()=='Assistant Sales'
 
 
 def test_load_more_replaces_pagination(screen):
@@ -332,46 +352,96 @@ def test_relative_dates_flag_new_offers(screen):
     assert dates.last.get_attribute('title')=='Publication test'
 
 
-def test_mobile_filters_open_in_a_sheet_with_sticky_search(screen):
-    page,_=screen
-    page.set_viewport_size({'width':390,'height':844})
-    assert page.locator('#category-trigger').is_hidden()
+@pytest.mark.parametrize('width',[320,390,768,1440])
+def test_five_filters_are_visible_and_only_the_bar_follows_the_scroll(screen,width):
+    page,data=screen
+    base=data['offers'][0]
+    data['offers']=[dict(base,title=f'Offre {i}',url=f'https://careers.example.com/{i}') for i in range(60)]
+    page.set_viewport_size({'width':width,'height':844})
+    page.evaluate('load()')
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-    assert page.locator('#offers-view .filters').evaluate('el => getComputedStyle(el).position')=='sticky'
-    page.locator('#filters-toggle').click()
-    assert page.locator('#filter-panel').get_attribute('role')=='dialog'
-    choose(page,'category','VIE')
-    assert page.locator('#sheet-apply').inner_text()=='Aucune offre'
-    page.locator('#sheet-reset').click()
-    assert page.locator('#sheet-apply').inner_text()=='Voir 2 offres'
+    triggers=page.locator('.filter-trigger')
+    assert [text.strip() for text in triggers.all_inner_texts()]==['Contrat','Lieu','Métier','Publication','Début']
+    for box in [trigger.bounding_box() for trigger in triggers.all()]:
+        assert box['x']>=0 and box['x']+box['width']<=width and box['height']>=42
+    page.evaluate('window.scrollTo(0,1200)')
+    assert page.locator('.masthead').bounding_box()['y']<-100
+    assert 0<=page.locator('.filter-bar').bounding_box()['y']<=12
+
+
+def test_phone_list_rises_from_the_bottom_and_closes_on_the_veil(screen):
+    page,_=screen
+    page.emulate_media(reduced_motion='reduce')
+    page.set_viewport_size({'width':390,'height':844})
+    page.locator('#family-trigger').click()
+    box=page.locator('#family-menu').bounding_box()
+    assert (box['x'],box['width'],round(box['y']+box['height']))==(0,390,844)
+    page.mouse.click(195,200)
+    assert page.locator('#family-menu').is_hidden() and page.locator('#menu-veil').is_hidden()
     choose(page,'family','Sales')
-    assert page.locator('#filters-count').inner_text()=='1'
-    page.locator('#sheet-apply').click()
-    assert page.locator('#filter-panel').is_hidden()
-    assert page.locator('.card').count()==1
-    page.locator('#filters-toggle').click()
-    page.keyboard.press('Escape')
-    assert page.locator('#filter-panel').is_hidden()
-    assert page.locator('#filters-toggle').evaluate('el => el === document.activeElement')
+    assert page.locator('.card').count()==1 and page.evaluate("!document.body.classList.contains('menu-open')")
+
+
+def menu_rows(page,field):
+    return [' '.join(text.split()) for text in page.locator('#'+field+'-menu .filter-option:visible').all_inner_texts()]
 
 
 def test_place_filter_groups_cities_under_countries_and_is_shareable(screen):
     page,data=screen
     base=data['offers'][0]
-    rows=[('Paris · France',3),('Montrouge · France',2),('Londres · Royaume-Uni',2),('Singapour',2),('Paris 8e · France / Londres · Royaume-Uni',1),('Non précisé',1)]
+    rows=[('Paris · France',3),('Montrouge · France',2),('Londres · Royaume-Uni',2),('Singapour',2),('Hong Kong / Japon',1),
+          ('Paris 8e · France / Londres · Royaume-Uni',1),('Lyon · France',1),('Non précisé',1)]
     data['offers']=[dict(base,title=f'{loc} {i}',location=loc,url=f'https://careers.example.com/{n}-{i}')
                     for n,(loc,count) in enumerate(rows) for i in range(count)]
     page.evaluate('load()')
     page.locator('#place-trigger').click()
-    labels=page.locator('#place-menu [role=option]').all_inner_texts()
-    assert labels[:4]==['Tous les lieux','France (6)','Paris (4)','Montrouge (2)']
-    assert 'Royaume-Uni (3)' in labels and 'Singapour (2)' in labels and not any('Non précisé' in l for l in labels)
-    page.keyboard.press('Escape')
-    choose(page,'place','Paris (4)')
+    assert menu_rows(page,'place')==['Tous les lieux 13','France 7','Paris 4','Montrouge 2','Royaume-Uni 3','Singapour 2','Hong Kong 1','Japon 1']
+    # A city with one offer is reachable through the search field of the panel.
+    page.keyboard.type('lyo')
+    assert menu_rows(page,'place')==['Lyon 1']
+    page.keyboard.press('Enter')
+    assert label(page,'place')=='Lyon' and page.locator('.card').count()==1
+    choose(page,'place','Paris')
     assert page.locator('.card').count()==4 and 'lieu=c%3AParis' in page.url
-    assert page.locator('#active-filters .filter-chip span').first.inner_text()=='Paris'
-    choose(page,'place','Royaume-Uni (3)')
+    choose(page,'place','Royaume-Uni')
     assert page.locator('.card').count()==3
+
+
+def test_menu_numbers_always_match_the_list_and_places_stay_in_one_filter(screen):
+    page,data=screen
+    base=data['offers'][0]; combos=[('Stage','Sales','Paris · France'),('Stage','Quant','Hong Kong'),('Graduate','Sales','Hong Kong'),
+                                    ('VIE','Quant','Hong Kong / Singapour'),('Graduate','Quant','New York · États-Unis')]
+    data['offers']=[dict(base,kind=kind,family=family,location=place,title=f'Programme {n} (Class {variant})',url=f'https://careers.example.com/{n}-{variant}')
+                    for n,(kind,family,place) in enumerate(combos) for variant in 'AB']
+    page.emulate_media(reduced_motion='reduce')
+    page.evaluate('load()')
+    seen={}
+    for prior in (None,('category','Graduate / Junior'),('place','Hong Kong')):
+        if prior: choose(page,*prior)
+        for field in ('category','place','family'):
+            if prior and field==prior[0]: continue
+            page.locator('#'+field+'-trigger').click()
+            rows=[row.rsplit(' ',1) for row in menu_rows(page,field)]
+            page.keyboard.press('Escape')
+            seen.setdefault(field,set()).update(name for name,_ in rows)
+            for name,count in rows:
+                choose(page,field,name)
+                assert page.locator('.card').count()==int(count),(prior,field,name)
+            choose(page,field,rows[0][0])
+        page.locator('#reset').click() if prior else None
+    assert not seen['category']&seen['place'] and not seen['family']&seen['place']
+    assert not [name for name in seen['category']|seen['family'] if 'Paris' in name or 'International' in name]
+
+
+def test_switching_filters_moves_the_panel_without_leaving_a_second_one(screen):
+    page,_=screen
+    page.locator('#category-trigger').click()
+    page.locator('#start-trigger').click()
+    assert page.locator('.filter-menu:visible').count()==1
+    assert page.locator('#start-menu').evaluate('el => el.getAnimations()[0].effect.getKeyframes()[0].transform.startsWith("translateX(-")')
+    page.locator('#start-trigger').click()
+    page.locator('#start-menu').wait_for(state='hidden')
+    assert page.locator('.filter-menu:visible').count()==0
 
 
 def test_phone_cards_show_city_only_and_unknown_start_is_explicit(screen):
