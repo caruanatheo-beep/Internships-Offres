@@ -302,6 +302,19 @@ function resetFilters() {
 }
 const tints = new Map();
 // The dominant vivid colour of a logo; black and white logos keep the neutral band.
+// Black, white or missing logos give no colour: these employers get a fixed one, any other
+// one a colour drawn from its name, so that bands stay distinct and never change.
+const plainLogos = {
+  "Goldman Sachs": "#7399c6", "Bloomberg": "#f08a24", "J.P. Morgan": "#9a6b45", "Point72": "#5b4bc4",
+  "Five Rings": "#c9a227", "Candriam": "#d0567f", "BlackRock": "#8a9a2f", "Maven Securities": "#b08d57",
+  "Lazard": "#3f5fa8", "DRW": "#2f9e8f", "UBS": "#e60000", "S&P Global Market Intelligence": "#d6002a",
+  "Hudson River Trading": "#7a3fb0"
+};
+const spareTints = ["#c2603a", "#2f9e8f", "#7a3fb0", "#8a9a2f", "#d0567f", "#3f6fc4", "#c9a227", "#4f9a4a"];
+function nameTint(company) {
+  let sum = 0; for (const letter of company) sum = (sum * 31 + letter.codePointAt(0)) >>> 0;
+  return plainLogos[company] || spareTints[sum % spareTints.length];
+}
 function companyTint(img) {
   if (tints.has(img.src)) return tints.get(img.src);
   let tint = "";
@@ -353,6 +366,7 @@ function fillCard(entry, today) {
     start.classList.add("is-unknown");
   }
   card.querySelector(".kind").dataset.kind = kindLabel;
+  card.style.setProperty("--company", nameTint(String(j.company)));
   const date = card.querySelector(".date"), relative = relativeDate(j.published, today);
   date.textContent = relative.text || j.date_label; date.title = j.date_label;
   date.classList.toggle("is-new", relative.fresh);
@@ -363,7 +377,7 @@ function fillCard(entry, today) {
     img.loading = "eager";
     img.onload = () => {
       img.hidden = false; initials.hidden = true;
-      const tint = companyTint(img); if (tint) card.style.setProperty("--company", tint);
+      const tint = plainLogos[j.company] ? "" : companyTint(img); if (tint) card.style.setProperty("--company", tint);
     };
     img.src = j.logo;
   }

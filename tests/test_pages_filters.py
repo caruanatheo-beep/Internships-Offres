@@ -506,6 +506,30 @@ def test_cards_share_one_height_and_keep_their_content_inside(screen,width,colum
 
 
 @pytest.mark.parametrize('scheme',['light','dark'])
+def test_bands_tell_employers_apart_and_react_to_hover(screen,scheme):
+    page,data=screen
+    base=data['offers'][0]
+    names=['Goldman Sachs','Bloomberg','J.P. Morgan','Point72','Lazard','Employeur sans logo']
+    data['offers']=[dict(base,company=name,logo='',title=f'Offer {i}',url=f'https://careers.example.com/{i}') for i,name in enumerate(names)]
+    data['offers'].append(dict(data['offers'][-1],title='Another desk',url='https://careers.example.com/same'))
+    data['offers']+=[dict(base,title=f'Sales Programme ({lang} Speaker)',url=f'https://careers.example.com/{lang}') for lang in ('Thai','Japanese')]
+    page.emulate_media(color_scheme=scheme)
+    page.evaluate('load()')
+    page.locator('.card-variants:not([hidden])').wait_for()
+    bands=dict()
+    for name,colour in page.locator('.card').evaluate_all("cards => cards.map(card => [card.querySelector('.company').textContent,getComputedStyle(card,'::before').backgroundColor])"):
+        assert bands.setdefault(name,colour)==colour
+    assert len({bands[name] for name in names})==len(names)
+    card=page.locator('.card').first
+    before=card.evaluate("node => getComputedStyle(node,'::before').backgroundColor")
+    card.hover(); page.wait_for_timeout(350)
+    assert card.evaluate("node => getComputedStyle(node,'::before').backgroundColor")!=before
+    # The list of variants follows the theme.
+    page.locator('.card-variants:not([hidden]) summary').click()
+    assert (page.locator('.card-variants[open] ul').evaluate("node => getComputedStyle(node).backgroundColor")=='rgb(255, 255, 255)')==(scheme=='light')
+
+
+@pytest.mark.parametrize('scheme',['light','dark'])
 def test_contract_types_share_one_pill_colour(screen,scheme):
     page,data=screen
     base=data['offers'][0]
