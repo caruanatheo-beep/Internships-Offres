@@ -80,7 +80,7 @@ h2{margin:0;font-size:15px;line-height:1.4}
 .card-variants{grid-area:3/3;place-self:center end}
 .fact-start{grid-area:4/2}
 .card .date{grid-area:4/3;align-self:center}
-.fact-start:not(:has(.is-unknown)) .fact-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.fact-start .fact-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
   .card:hover{transform:translateY(-2px)}
   .card:hover .logo{transform:scale(1.07)}

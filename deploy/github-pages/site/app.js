@@ -220,8 +220,8 @@ function parisToday() {
 function relativeDate(published, today) {
   const days = Math.round((Date.parse(today + "T12:00:00Z") - Date.parse(published + "T12:00:00Z")) / 86400000);
   if (!Number.isFinite(days) || days < 0) return {text: "", fresh: false};
-  if (days === 0) return {text: "Nouveau · aujourd’hui", fresh: true};
-  if (days === 1) return {text: "Nouveau · hier", fresh: true};
+  if (days === 0) return {text: "Aujourd’hui", fresh: true};
+  if (days === 1) return {text: "Hier", fresh: true};
   if (days < 60) return {text: `Il y a ${days} j`, fresh: false};
   if (days < 365) return {text: `Il y a ${Math.floor(days / 30)} mois`, fresh: false};
   const years = Math.floor(days / 365);
@@ -362,7 +362,7 @@ function fillCard(entry, today) {
   }
   if (j.start === "Non précisé") {
     const start = card.querySelector(".start");
-    start.textContent = "à confirmer"; start.title = "Date de début non précisée par l’employeur";
+    start.textContent = "Date à confirmer"; start.title = "Date de début non précisée par l’employeur";
     start.classList.add("is-unknown");
   }
   card.querySelector(".kind").dataset.kind = kindLabel;

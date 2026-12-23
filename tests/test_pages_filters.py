@@ -346,7 +346,7 @@ def test_trailing_variants_are_grouped_without_losing_links(screen):
 def test_relative_dates_flag_new_offers(screen):
     page,_=screen
     dates=page.locator('.card .date')
-    assert dates.first.inner_text()=='Nouveau · aujourd’hui'
+    assert dates.first.inner_text()=='Aujourd’hui'
     assert 'is-new' in dates.first.get_attribute('class')
     assert dates.last.inner_text()=='Il y a 20 j'
     assert dates.last.get_attribute('title')=='Publication test'
@@ -450,7 +450,7 @@ def test_phone_cards_show_city_only_and_unknown_start_is_explicit(screen):
     page.evaluate('load()')
     location=page.locator('.card .location').first
     assert location.inner_text()=='Londres · Royaume-Uni / Paris · France'
-    assert page.locator('.card .start').first.inner_text()=='à confirmer'
+    assert page.locator('.card .start').first.inner_text()=='Date à confirmer'
     page.set_viewport_size({'width':390,'height':844})
     assert location.inner_text()=='Londres / Paris'
     assert location.get_attribute('title')=='Londres · Royaume-Uni / Paris · France'
