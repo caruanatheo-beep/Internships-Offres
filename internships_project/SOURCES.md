@@ -87,7 +87,7 @@ Liens publics vérifiés :
 
 - [Catalogue Sources publié](https://caruanatheo-beep.github.io/Internships-Offres/sources.json)
   et [offres publiées](https://caruanatheo-beep.github.io/Internships-Offres/offers.json).
-- [Flux officiel BPCE](https://bpce.opendatasoft.com/api/explore/v2.1/catalog/datasets/groupe-bpce-offres-emploi/exports/json?where=search%28organization%2C%22Ostrum%22%29).
+- [Recherche officielle BPCE](https://recrutement.bpce.fr/offres-emploi) (l'ancien portail Open Data ne répond plus depuis décembre 2026).
 - [Offre BPCE](https://recrutement.bpce.fr/job/stage-6-mois-investment-specialist-f-h)
   (HTML limité à une coque JavaScript ; aucun repli HTML annoncé).
 - [Fiche employeur Oracle](https://ekez.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/fr/sites/CX/job/22557/),
@@ -541,3 +541,10 @@ Graduate) with 1.5 s between pages, then applies the usual market-role,
 contract and hub filters. Workday stops a keyword search at 400 rows; a search
 past that limit is reported as partial instead of silently cut. Official logo:
 `www.wellsfargo.com.png` (Wells Fargo site icon, 96 px).
+
+## Audit des offres manquées (23 décembre 2026)
+
+- BPCE / Natixis : lecture de la recherche publique du site carrière (`/wp-json/bpce/v1/search/jobs/`), sans compte. Un catalogue vide est traité comme une panne.
+- Une offre valide sans lieu lisible reste affichée avec « Non précisé » au lieu d'être supprimée.
+- JobTeaser : seules les adresses du plan de site public sont lues, dans toutes les langues. Les fiches sont protégées par un contrôle anti-robot et ne sont jamais ouvertes ; lieu et date viennent de la fiche officielle de l'employeur quand elle existe.
+- Les annonces JobTeaser de Natixis et BRED sont ignorées : le catalogue officiel BPCE est complet, une copie absente de celui-ci est fermée.

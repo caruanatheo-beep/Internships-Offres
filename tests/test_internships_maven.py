@@ -68,7 +68,8 @@ def test_one_active_source_category_date_and_official_png():
 
 
 @pytest.mark.skipif(not all(
-    (Path(__file__).resolve().parents[1] / 'deploy/github-pages/site' / asset).is_file()
+    (Path(__file__).resolve().parents[1] / 'Internships/deploy/github-pages/site' / asset).is_file()
+    or (Path(__file__).resolve().parents[1] / 'deploy/github-pages/site' / asset).is_file()
     for asset in ('index.html', 'site.css', 'app.js', 'sources.js', 'marketdesk-icon.svg')),
     reason='Static Pages assets are absent from this isolated checkout')
 def test_source_and_offer_export_share_the_bundled_official_logo(feed, tmp_path, monkeypatch):
@@ -189,8 +190,10 @@ def test_invalid_or_truncated_response_reports_failure(feed, payload):
 def test_empty_and_incomplete_rows_do_not_invent_offers(feed):
     feed({'jobs': [], 'meta': {'total': 0}})
     assert collect() == []
-    feed({'jobs': [{}, row(title=''), row(absolute_url=''), row(location=None)]})
+    feed({'jobs': [{}, row(title=''), row(absolute_url='')]})
     assert collect() == []
+    feed({'jobs': [row(location=None)]})
+    assert [job.location for job in collect()] == ['Amsterdam, Pays-Bas']  # Named in the title.
 
 
 def test_unpaginated_api_keeps_results_past_usual_page_boundaries_and_deduplicates(feed):

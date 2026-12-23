@@ -260,7 +260,12 @@ _MARKET_ROLE = re.compile(
     r"gerant\w* (?:actions?|taux|obligataire\w*|credit|multi.?actifs?|diversifie\w*)|"
     r"analystes? financiers? actions|ingenierie financiere|"
     r"credit (?:research|strateg\w*|flow|sales)|macro (?:strateg\w*|research)|"
-    r"mercados?|tesoreria|renta (?:fija|variable)|derivados)\b", re.IGNORECASE,
+    r"mercados?|tesoreria|renta (?:fija|variable)|derivados|"
+    # Wordings refused although the desk is explicit (audit of every source, 23/12/2026).
+    r"risques? marches?|risques? de contrepartie|counterparty (?:credit )?risk|compte propre|"
+    r"allocation d.actifs|financial engineering|e.?pricing|borsenderivate|kapitalmarkt\w*|"
+    r"foreign exchange|asset and liability management|investment research|citi research|"
+    r"(?:deep|machine) learning research\w*)\b", re.IGNORECASE,
 )
 # A bank's "Corporate & Investment Banking" division label must not veto a desk role.
 _IB_DIVISION = re.compile(
@@ -285,7 +290,7 @@ _NON_MARKET_ROLE = re.compile(
     r"(?:collateral|processing|operations|forex) officer|post.trade|post.marche|"
     r"reconciliation|rapprochement|issuers? servicing|securities (?:lending|financing) officer|"
     r"fund (?:controller|execution officer)|gestionnaire.{0,30}fixed income|"
-    r"juriste|juridique|legal counsel|audit|controls? governance|expressions? of interest|talent pool|"
+    r"firmenkunden|central transformation|process development|corporate governance|rechtsreferendar\w*|juriste|juridique|legal counsel|audit|controls? governance|expressions? of interest|talent pool|"
     r"(?:markets?|clearing|treasury|branch) operations|operations (?:analyst|intern|trainee|associate)|gestionnaire.{0,30}operations|"
     r"consumer financial services|retail banking|branch.{0,30}(?:trainee|banker)|"
     r"financial reporting|reporting financier|cont[r]?ole(?:ur)? de gestion|actifs (?:non cotes|prives)|dette privee|"
@@ -329,11 +334,11 @@ JOBTEASER_CACHE_SECONDS = 24 * 3600
 SOURCE_RETRY_BASE_SECONDS = 15 * 60
 SOURCE_RETRY_MAX_SECONDS = 6 * 3600
 SOURCE_CONNECTOR_VERSIONS = {
-    "Société Générale Careers": 5, "BNP Paribas": 8, "BNP Paribas CIB": 5,
+    "Société Générale Careers": 6, "BNP Paribas": 8, "BNP Paribas CIB": 5,
     "Amundi": 3, "Crédit Agricole CIB": 2, "Crédit Mutuel Arkéa": 2, "Covéa Finance": 2,
     "DNCA": 2, "BNP Paribas Asset Management": 8, "BNP Paribas VIE": 8,
     "BNP Paribas Graduate": 5,
-    "ODDO BHF": 2, "La Banque Postale": 2,
+    "ODDO BHF": 3, "La Banque Postale": 2, "BPCE Open Data": 2, "Ostrum AM": 2, "Mirova": 2,
     **{name: 6 for name in WORKDAY},
     **{name: 4 for name in GREENHOUSE.values()},
     **{name: 2 for name in LEVER.values()},
@@ -344,8 +349,9 @@ SOURCE_CONNECTOR_VERSIONS = {
     "BBVA": 6,
     "ING": 6,
     "Optiver": 3,
-    "JobTeaser · sitemap": 2,
-    "HSBC Continental Europe": 3,
+    "JobTeaser · sitemap": 3,
+    "HSBC Continental Europe": 4,
+    "HSBC · international": 2, "SMBC APAC": 2, "SMBC EMEA": 2, "Bank of America": 2,
     "CFM": 2,
     "Santander CIB": 8,
 }
@@ -382,7 +388,23 @@ JOBTEASER_EMPLOYERS = {
     "flow-traders": "Flow Traders",
     "jane-street": "Jane Street",
     "optiver": "Optiver",
+    # Found in the public sitemap by the December 2026 audit.
+    "banque-de-france": "Banque de France",
+    "commerzbank-ag": "Commerzbank",
+    "deutsche-bank-deutsche-bank": "Deutsche Bank",
+    "fidelity-international": "Fidelity International",
+    "oddo-bhf-se": "ODDO BHF",
+    "lbbw-landesbank-baden-wurttemberg": "LBBW",
+    "dws-group": "DWS",
+    "dekabank-deutsche-girozentrale": "DekaBank",
+    "deutsche-borse-group": "Deutsche Börse",
+    "lbp-am": "La Banque Postale AM",
+    "edmond-de-rothschild": "Edmond de Rothschild",
+    "iss-stoxx": "ISS STOXX",
+    "macquarie-investment-management-austria": "Macquarie Asset Management",
 }
+# BPCE's own catalogue is complete: a JobTeaser copy missing from it is closed.
+JOBTEASER_SUPERSEDED = frozenset({"Natixis", "BRED"})
 JOBTEASER_CITIES = {
     "la-defense": "La Défense", "paris": "Paris", "london": "London",
     "londres": "Londres", "frankfurt": "Frankfurt", "francfort": "Francfort",
@@ -719,10 +741,15 @@ _PERIOD = (rf"(?:(?:entre\s+)?(?:{_MONTH})\s*(?:/|ou|et|à)\s*(?:{_MONTH})\s+\d{
 _START = re.compile(
     rf"\b(?:date de d[ée]but(?: (?:du |de )?(?:stage|contrat))?|d[ée]but (?:du |de )stage|"
     rf"date (?:pr[ée]vue de )?prise de (?:poste|fonction)|prise de (?:poste|fonction)|"
-    rf"d[ée]marrage(?: du stage)?|[àa] pourvoir|[àa] partir (?:de|du|d['’])|dès|"
+    rf"d[ée]marrage(?: du stage)?|[àa] pourvoir|[àa] partir (?:de|du|d['’])|"
+    rf"[àa] compter (?:de|du(?: mois d(?:e|['’]))?|d['’])|d[ée]buter(?:a|ait) (?:en|le)|dès|"
+    rf"start dates? for the (?:internship|programme?) will be|commencing|"
+    rf"available to work (?:full[ -]time )?from|join the team from|"
     rf"date d['’]entr[ée]e|start(?:ing)? date|starting (?:in|on|from)|starts (?:in|on)|beginning (?:in|on)|begins in|commence en)"
     rf"(?:\s+(?:souhait[ée]e?|pr[ée]vue?|pr[ée]visionnelle?))?\s*[:|\-–]*\s*"
     rf"(?:(?:le|en|au|pour|from|in|dès|[àa] partir (?:de|du)|of|[àa] pr[ée]voir)\s+)?"
+    rf"(?:(?:la )?(?:fin|d[ée]but|mi|courant|early|mid|late|(?:the )?end of)(?:\s+|\s*-\s*)|"
+    rf"(?:mon|tues|wednes|thurs|fri)day\s+)?"
     rf"(?P<period>{_PERIOD}|asap|dès que possible|imm[ée]diatement|immediate(?:ly)?)(?!\w)",
     re.IGNORECASE,
 )
@@ -1073,6 +1100,17 @@ def _clean_job_location(location: str, title: str = "") -> str:
     return location if value == _plain_text(location) else value
 
 
+def _place_in_text(text: str) -> str:
+    """Return the one known city named in a text, or nothing when none or several are."""
+    key = _offer_search_text(text)
+    found = {city: country for pattern, city, country in _LOCATION_CITY_PATTERNS
+             if city not in {"Nice", "Reading"} and pattern.search(key)}
+    if len(found) != 1:
+        return ""
+    (city, country), = found.items()
+    return city if city == country else f"{city}, {country}"
+
+
 def _header_job_location(parts: list[str], title: str) -> str:
     """Read the workplace immediately after an offer heading, skipping its CTA."""
     for index, part in enumerate(parts):
@@ -1099,7 +1137,7 @@ def _market_relevant(title: str, company: str = "") -> bool:
     if _CORPORATE_ROLE.search(normalized) and not _MARKET_DESK.search(normalized):
         return False
     if re.search(r"\bmarketing\b", normalized) and not re.search(
-        r"\b(?:sales|trading|trader|structur\w*|pricing)\b", normalized
+        r"\b(?:sales|trading|trader|structur\w*|pricing|financial engineering)\b", normalized
     ):
         return False
     if _MARKET_ROLE.search(normalized) and not _non_market_role(normalized):
@@ -1112,8 +1150,11 @@ def _market_relevant(title: str, company: str = "") -> bool:
 
 
 def _junior_analyst(title: str) -> bool:
+    role = (r"(?:analyste?|traders?|trading|quant\w*|researcher|broker|strategist|"
+            r"structurer|structureur|portfolio manager)")
     return bool(re.search(
-        r"\b(?:junior|jr)\b.{0,60}\banalyst(?:e)?\b|\banalyst(?:e)?\b.{0,60}\b(?:junior|jr)\b",
+        rf"\b(?:junior|jr)\b.{{0,60}}\b{role}\b|\b{role}\b.{{0,60}}\b(?:junior|jr)\b|"
+        r"\bentry[ -]level\b.{0,40}\banalyst\b",
         " ".join(title.split()), re.I)) and not re.search(
             r"\b(?:senior|sr|lead|principal|vice president|director|directeur)\b", title, re.I)
 
@@ -1286,9 +1327,9 @@ def _kind(title: str, employment: str = "") -> str | None:
     summer = bool(re.search(r"\bsummer (?:analyst|associate)\b", title, re.I) or (
         re.search(r"\bsummer\b", title, re.I)
         and re.search(r"\b(?:20\d{2}|\d{1,2}\s*(?:-\s*\d{1,2}\s*)?months?)\b", title, re.I)))
-    junior = _junior_analyst(title) and not re.search(r"\b(?:intern(?:ship)?s?|stages?|stagiaires?|trainee|off[ -]cycle)\b", text, re.I)
+    junior = _junior_analyst(title) and not re.search(r"\b(?:intern(?:ship)?s?|stages?|stagiaires?|trainee|off[ -]?cycle)\b", text, re.I)
     graduate = bool(re.search(
-        r"\b(?:graduates?|new grads?|new analyst|analyst program(?:me)?|"
+        r"\b(?:graduates?|new grads?|20\d{2} (?:grads?|phds?)|new analyst|analyst (?:training )?program(?:me)?|"
         r"international talent program(?:me)?|traineeprogramm)\b", text, re.I)
         or re.search(r"\bfull[ -]?time (?:analyst|associate)\b.{0,90}\b20\d{2}\b", title, re.I) or junior)
     if re.search(r"\b(?:cdi|cdd|permanent(?: contract)?)\b", employment, re.I) and (not graduate or summer):
@@ -1300,10 +1341,10 @@ def _kind(title: str, employment: str = "") -> str | None:
     if graduate:
         return "Graduate"
     if re.search(r"\b(?:intern(?:ship)?s?|stages?|stagiaires?|trainee|seasonal employee|"
-                 r"off[ -]cycle|summer analyst|summer associate)\b", text):
+                 r"off[ -]?cycle|placement analyst|summer analyst|summer associate)\b", text):
         return "Stage"
     # Local-language and UK/North-American wordings for the same internship programmes.
-    if re.search(r"\b(?:praktik(?:um|a|ant\w*)|werkstudent\w*|becari[oa]s?|pr[aá]cticas|stagista|"
+    if re.search(r"\b(?:praktik(?:um|a|ant\w*)|werkstudent\w*|working student|becari[oa]s?|pr[aá]cticas|stagista|"
                  r"tirocin\w*|meewerkstage|afstudeerstage|"
                  r"(?:industrial|work|sandwich|summer|year[ -]long|12[ -]month) placements?|"
                  r"placement (?:year|students?)|year in industry)\b", text):
@@ -1567,7 +1608,12 @@ def _opportunity(title: str, company: str, location: str, employment: str,
                  url: str, published: str, start_period: str = "",
                  role_context: str = "", *, defer_junior_context: bool = False) -> Opportunity | None:
     title = title.strip()
+    # Some boards leave HTML entities in their links (d&apos;affaires).
+    url = html.unescape(url) if re.search(r"&(?:#\d+|#x[0-9a-f]+|amp|apos|quot);", url, re.I) else url
     location = _clean_job_location(location, title)
+    if not location and not defer_junior_context:
+        # A posting without a readable place stays visible instead of vanishing silently.
+        location = _place_in_text(title) or "Non précisé"
     blackrock_distribution = company == "BlackRock" and _blackrock_distribution_role(title) and not _kind(title, employment)
     kind = (_blackrock_distribution_kind(title, role_context, candidate=defer_junior_context)
             if blackrock_distribution else
@@ -2226,6 +2272,7 @@ def _successfactors_detail(url: str, company: str, page_html: str, page: _Career
             return None
     elif (not re.search(r"\b(?:sales|trading|broker|broking|dcm|debt capital markets?|treasury|"
                       r"client solutions|securities (?:services|lending)|repo)\b", title, re.I)
+            and not _market_relevant(title)
             or re.search(r"\b(?:corporate|retail|operations?|back.office|developer|engineer|"
                          r"technology|IT|senior|director|vice.president|AVP|VP)\b", title, re.I)):
         return None
@@ -3000,6 +3047,7 @@ def _oddo_jobs() -> list[Opportunity]:
         # The legacy search shell may fail while the current results stay live.
         pass
     pdf_links: dict[str, str] = {}
+    countries: dict[str, str] = {}
     for href, label in listing.links:
         url = urljoin(ODDO_ALTAYS_LISTING, href)
         parsed = urlparse(url)
@@ -3030,6 +3078,12 @@ def _oddo_jobs() -> list[Opportunity]:
             if not set(links) - seen:
                 raise ValueError("pagination Altays répétée")
             seen.update(links)
+            # The PDF of a German or VIE posting has no place; its card names the country.
+            for card in result.text.split('class="jobs__detail ')[1:]:
+                href = re.search(r'href="([^"?]+)', card)
+                badge = re.search(r'badges--color-2"[^>]*>([^<]+)<', card)
+                if href and badge:
+                    countries[urljoin(ODDO_ALTAYS_LISTING, href[1])] = _plain_text(badge[1])
             for url, label in links.items():
                 if _market_relevant(label):
                     # Each official HTML detail exposes its equivalent PDF.
@@ -3071,7 +3125,13 @@ def _oddo_jobs() -> list[Opportunity]:
         posted_match = re.search(r"(?:Date.{0,35}publication|First publication date)\s*:\s*(\d{2}/\d{2}/\d{4})", description, re.IGNORECASE)
         employment = contract_match.group(1) if contract_match else ""
         published = _career_publication_date(posted_match.group(1)) if posted_match else ""
-        job = _opportunity(title, "ODDO BHF", location_match.group(1).strip() if location_match else "",
+        location = location_match.group(1).strip() if location_match else ""
+        location = re.split(r"\s+Domaine d.activit", location, maxsplit=1)[0]
+        if not location:
+            based = re.search(r"\b(?:based in|basée?s? à|Standort|Dienstsitz|Arbeitsort)\b[\s:]*(.{3,40})", description, re.I)
+            location = (_place_in_text(title) or based and _place_in_text(based[1])
+                        or countries.get(url.removesuffix(".pdf") + ".html", ""))
+        job = _opportunity(title, "ODDO BHF", location,
                            employment, url, published, _start_period(description) or _title_period(title), description)
         if job:
             jobs.append(replace(job, source="Site carrière · ODDO BHF Altays", description=description[:12_000]))
@@ -3797,7 +3857,9 @@ def _bofa_detail(url: str, title: str, identity: str, page_html: str) -> Opportu
         return None
     if _experienced_junior(description):
         return None
-    if not re.search(r"\binstitutional(?: investor)? clients\b|\binstitutional investors\b", description, re.I):
+    # A sales title alone can be corporate or retail; the other desks are explicit.
+    if re.search(r"\bsales\b", title, re.I) and not re.search(
+            r"\binstitutional(?: investor)? clients\b|\binstitutional investors\b", description, re.I):
         return None
     def campus_date(value: str) -> str:
         for fmt in ("%m/%d/%Y", "%b %d, %Y", "%Y-%m-%d"):
@@ -3859,8 +3921,8 @@ def _bofa_jobs(_slug: str = "", _company: str = "") -> list[Opportunity]:
                 title = html.unescape(str(row.get("postingTitle") or ""))
                 employment = str(row.get("timeType") or "")
                 if (not _kind(title, employment)
-                        or not re.search(r"\bsales\b", title, re.I)
-                        or re.search(r"\b(?:retail|corporate|quant\w*|research|developer|engineer|operations|"
+                        or not _market_relevant(title)
+                        or re.search(r"\b(?:retail|corporate|developer|engineer|operations|"
                                      r"senior|director|vice president|wealth|consumer)\b|private banking|"
                                      r"back[ -]?office|middle[ -]?office", title, re.I)):
                     continue
@@ -4778,22 +4840,55 @@ def _bpce_investment_specialist_detail(job: Opportunity, application_url: str) -
     return verified if _eligible_offer(verified) else None
 
 
+BPCE_SITE = "https://recrutement.bpce.fr"
+
+
+def _bpce_rows(company: str) -> list[dict]:
+    """Page through the search the career site itself uses, without an account.
+
+    The former Open Data portal stopped answering in December 2026.
+    """
+    scope = {"Ostrum AM": {"tax_brands": "ostrum-asset-management,ostrum-asset-management-en"},
+             "Mirova": {"tax_brands": "mirova,mirovaen-en,mirova-usen-en"},
+             }.get(company, {"tax_contract": "stage,stage-sup-2-mois,vie"})
+    rows: list[dict] = []
+    total = 1
+    while len(rows) < total:
+        response = requests.post(BPCE_SITE + "/wp-json/bpce/v1/search/jobs/", timeout=(5, 45),
+                                 json={"lang": "fr", "from": str(len(rows)), "size": "200", **scope})
+        response.raise_for_status()
+        payload = response.json()
+        data = payload.get("data") if isinstance(payload, dict) else None
+        items = data.get("items") if isinstance(data, dict) else None
+        if not isinstance(items, list) or type(data.get("total")) is not int:
+            raise ValueError(f"catalogue {company or 'BPCE'} illisible")
+        total = data["total"]
+        if not total and not scope.get("tax_brands"):
+            # The group always has internships open: an empty catalogue is an outage.
+            raise ValueError("catalogue BPCE vide")
+        if total and not items or total > 5000:
+            raise ValueError(f"catalogue {company or 'BPCE'} incomplet")
+        rows.extend(items)
+
+    def first(value: object) -> object:
+        return (value[0] if value else "") if isinstance(value, list) else value
+
+    def convert(row: object) -> object:
+        if not isinstance(row, dict) or "brand" not in row:
+            return row
+        link, apply = row.get("link"), row.get("postulate_link")
+        return {"title": row.get("title"), "organization": first(row["brand"]),
+                "description": row.get("description"), "city": row.get("localisation"),
+                "contract": " ".join(map(str, row.get("contract") or [])), "published": row.get("date"),
+                "url": urljoin(BPCE_SITE, str(link.get("url") or "")) if isinstance(link, dict) else "",
+                "apply_url": apply.get("url") if isinstance(apply, dict) else ""}
+
+    return [convert(row) for row in rows]
+
+
 def _bpce_open_data_jobs(_slug: str = "", _company: str = "") -> list[Opportunity]:
-    """Use the public BPCE dataset; never synthesize a direct offer URL."""
-    endpoint = ("https://bpce.opendatasoft.com/api/explore/v2.1/catalog/datasets/"
-                "groupe-bpce-offres-emploi/exports/json")
-    if _company in {'Ostrum AM','Mirova'}:
-        term = 'Ostrum' if _company == 'Ostrum AM' else 'Mirova'
-        response = requests.get(endpoint,params={'where':f'search(organization,"{term}")'},timeout=(5,45))
-    else:
-        response = requests.get(endpoint, timeout=(5, 45))
-    response.raise_for_status()
-    payload = response.json()
-    if _company == "Ostrum AM" and not isinstance(payload, list):
-        raise ValueError("Export complet Ostrum indisponible")
-    rows = payload.get("results") if isinstance(payload, dict) else payload
-    if not isinstance(rows, list):
-        raise ValueError("format Open Data BPCE inconnu")
+    """Read BPCE's public job search; never synthesize a direct offer URL."""
+    rows = _bpce_rows(_company)
 
     def field(row: dict, *names: str) -> str:
         fields = row.get("fields", row)
@@ -4862,7 +4957,7 @@ def _bpce_open_data_jobs(_slug: str = "", _company: str = "") -> list[Opportunit
                            _start_period(f"Date de début : {explicit_start}")
                            or _start_period(description) or _title_period(title), role_context=description)
         if job:
-            job = replace(job, source="Site carrière · BPCE Open Data", description=description[:12_000])
+            job = replace(job, source="Site carrière · BPCE", description=description[:12_000])
             if specialist:
                 if job.url in specialist_urls:
                     continue
@@ -4887,7 +4982,7 @@ def _jobteaser_from_sitemap_url(url: str) -> Opportunity | None:
     """Derive only fields explicit in a public URL; never claim to have read its page."""
     parsed = urlparse(url)
     match = re.fullmatch(
-        r"/fr/job-offers/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}-(.+)", parsed.path,
+        r"/(?:fr|en|de|nl|es|da)/job-offers/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}-(.+)", parsed.path,
         re.IGNORECASE,
     )
     if parsed.scheme != "https" or parsed.hostname != "www.jobteaser.com" or not match:
@@ -4903,7 +4998,7 @@ def _jobteaser_from_sitemap_url(url: str) -> Opportunity | None:
     if not kind or not _market_relevant(title) or _excluded_employer(JOBTEASER_EMPLOYERS[employer_slug]):
         return None
     location = next((city for slug_city, city in sorted(JOBTEASER_CITIES.items(), key=lambda pair: -len(pair[0]))
-                     if re.search(rf"(?:^|-){re.escape(slug_city)}(?:-|$)", title_slug)), "")
+                     if re.search(rf"(?:^|-){re.escape(slug_city)}(?:-|$)", title_slug)), "") or _place_in_text(title)
     score = 75 if location and _is_paris(location) and kind == "Stage" else 35 if location else 25
     return Opportunity(
         title=title, company=JOBTEASER_EMPLOYERS[employer_slug], location=location,
@@ -4919,7 +5014,7 @@ def _jobteaser_jobs(_slug: str = "", _company: str = "") -> list[Opportunity]:
     cached: list[Opportunity] = []
     try:
         payload = json.loads(JOBTEASER_CACHE_PATH.read_text(encoding="utf-8"))
-        if payload.get("version") == 3:
+        if payload.get("version") == 4:
             cached = [Opportunity(**row) for row in payload.get("jobs", [])]
             if not _force_source_refresh and (now - datetime.fromisoformat(payload["updated"])).total_seconds() < _source_refresh_seconds("JobTeaser · sitemap", None):
                 return [replace(job, family=_family(job.title)) for job in cached]
@@ -4946,7 +5041,7 @@ def _jobteaser_jobs(_slug: str = "", _company: str = "") -> list[Opportunity]:
             for _, element in ElementTree.iterparse(BytesIO(reply.content), events=("end",)):
                 if element.tag.endswith("}url") or element.tag == "url":
                     job = _jobteaser_from_sitemap_url(element.findtext("{*}loc") or "")
-                    if job:
+                    if job and job.company not in JOBTEASER_SUPERSEDED:
                         found.append(job)
                     element.clear()
             return found
@@ -4956,7 +5051,7 @@ def _jobteaser_jobs(_slug: str = "", _company: str = "") -> list[Opportunity]:
         jobs = list({job.url: job for group in groups for job in group}.values())
         JOBTEASER_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
         temporary = JOBTEASER_CACHE_PATH.with_suffix(".tmp")
-        temporary.write_text(json.dumps({"version": 3, "updated": now.isoformat(),
+        temporary.write_text(json.dumps({"version": 4, "updated": now.isoformat(),
                                          "jobs": [asdict(job) for job in jobs]}, ensure_ascii=False), encoding="utf-8")
         temporary.replace(JOBTEASER_CACHE_PATH)
         return jobs

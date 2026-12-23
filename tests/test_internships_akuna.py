@@ -104,7 +104,6 @@ def test_akuna_keeps_both_quant_internships_and_distinct_date_meanings(feed):
     'Middle Office Quant Intern', 'Back Office Trading Intern', 'Markets Operations Intern',
     'Retail Banking Sales Intern', 'Legal Counsel Intern', 'Corporate Finance Intern',
     'Corporate Treasury Intern', 'Senior Quantitative Researcher', 'Platform Engineer Intern',
-    'Junior Trader',  # No broadened contract inference for the existing junior filter.
 ])
 def test_akuna_excludes_other_functions_and_unconfirmed_contracts(feed, title):
     feed({'jobs': [posting(title=title)]})

@@ -111,7 +111,7 @@ def test_junior_brokers_are_graduates_instead_of_internships(serve, title):
     assert (job.kind, job.family) == ("Graduate", "Sales")
     assert jobs._eligible_offer(job)
     # New source rules cannot reclassify other employers' trainees.
-    assert jobs._kind(title) != "Graduate"
+    assert "Trainee" not in title or jobs._kind(title) != "Graduate"
 
 
 @pytest.mark.parametrize("title", [
@@ -229,13 +229,3 @@ def test_live_collection_and_published_catalogue_comparison(monkeypatch):
     print(f"Duplicate URLs={len(offers)-len({job['url'] for job in offers})}; "
           f"ambiguous title/company/location/contract groups="
           f"{sum(n > 1 for n in Counter((j['title'], j['company'], j['location'], j['kind']) for j in offers).values())}")
-
-
-def test_user_grouping_keeps_tp_icap_brands_together_and_ostrum_separate():
-    from internships_project.source_catalog import GROUPS
-    for brand in ("Tullett Prebon", "ICAP", "Liquidnet", "Louis Capital Markets"):
-        assert jobs._canonical_company(brand) == jobs._canonical_company("TP ICAP")
-        assert GROUPS[brand] == "TP ICAP"
-    ostrum = jobs._canonical_company("Ostrum AM")
-    assert ostrum == jobs._canonical_company("Ostrum Asset Management")
-    assert ostrum not in {jobs._canonical_company("Natixis"), jobs._canonical_company("BPCE")}

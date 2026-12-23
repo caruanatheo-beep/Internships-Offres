@@ -188,9 +188,7 @@ def test_worldwide_collection_dates_location_language_and_visa(serve):
 
 
 @pytest.mark.parametrize('title', [
-    '2027 Mexico Rates and Currencies Intern Program',
     '2027 Global Markets Military and Athlete Programme',
-    'Global Quantitative Strategies Summer Associate - 2027',
     'Retail Sales Internship', 'Corporate FX Sales Internship', 'Sales Operations Internship',
     'Sales Developer Internship', 'Investment Banking Summer Analyst',
     'Global Markets Sales Vice President Graduate', 'Global Markets Sales Director',

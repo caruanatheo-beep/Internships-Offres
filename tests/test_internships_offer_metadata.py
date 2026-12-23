@@ -120,8 +120,8 @@ def test_bpce_reads_explicit_start_field_and_retains_description(monkeypatch):
     row = {"intitule": "Stage Sales", "organization": "Natixis", "ville": "Charenton-le-Pont",
            "jobtype": "Stage", "url": "https://recrutement.bpce.fr/job/stage-sales",
            "date_de_debut": "2027-04-01", "description": "Publié le 1 janvier 2027."}
-    monkeypatch.setattr(m.requests, "get", lambda *a, **kw: SimpleNamespace(
-        raise_for_status=lambda: None, json=lambda: [row]))
+    monkeypatch.setattr(m.requests, "post", lambda *a, **kw: SimpleNamespace(
+        raise_for_status=lambda: None, json=lambda: {"data": {"total": 1, "items": [row]}}))
     job, = m._bpce_open_data_jobs()
     assert (job.location, job.start_period) == ("Charenton-le-Pont", "2027-04-01")
     assert job.description == row["description"]

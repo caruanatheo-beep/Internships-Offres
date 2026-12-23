@@ -165,10 +165,10 @@ def test_bpce_brand_feed_cannot_relabel_an_unrelated_employer(monkeypatch):
     rows=[{'title':'Fixed Income Sales Intern','organization':org,'city':'Paris','jobtype':'Stage',
            'url':'https://recrutement.bpce.fr/job/sales-123/','description':'Rates and credit sales internship.'}
           for org in ['Ostrum Asset Management','Natixis CIB']]
-    def get(url,params,**kwargs):
-        assert params=={'where':'search(organization,"Ostrum")'}
-        return response(rows)
-    monkeypatch.setattr(m.requests,'get',get)
+    def post(url,json,**kwargs):
+        assert json['tax_brands'].startswith('ostrum-asset-management')
+        return response({'data':{'total':len(rows),'items':rows}})
+    monkeypatch.setattr(m.requests,'post',post)
     job, = m._subsidiary_jobs('Ostrum AM')
     assert job.company=='Ostrum AM'
 
