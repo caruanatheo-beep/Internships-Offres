@@ -102,3 +102,38 @@ def test_failure_mails_once_then_recovery_clears_it(run):
     assert run("success skipped skipped", written) == ([], None)  # A closed window proves nothing.
     mails, written = run("success success success", written, age=timedelta(minutes=1))
     assert mails == ["Collecte des offres rétablie"] and written == {}
+
+
+def test_announced_closure_is_not_a_lasting_failure(tmp_path):
+    closed = {"A": {"status": "stale", "closed_until": "2027-01-04"}}
+    path = tmp_path / "failures.json"
+    build.record_source_failures(closed, NOW, path)
+    assert build.record_source_failures(closed, NOW + timedelta(days=2), path) == []
+    # Still down after the announced date: the 24-hour count starts then.
+    reopening = datetime(2027, 1, 5, 12, tzinfo=timezone.utc)
+    assert build.record_source_failures(closed, reopening, path) == []
+    assert build.record_source_failures(closed, reopening + timedelta(days=1), path) == ["A"]
+
+
+@pytest.mark.parametrize("notice", [
+    "<p>Notre site de recrutement est temporairement fermé du 18 décembre {0} au 4 janvier {1} inclus.</p>",
+    "<p>Our careers website will be temporarily closed from 18 December {0} to 4 January {1}, inclusive.</p>",
+])
+def test_dated_closure_notice_is_recognised_until_its_last_day(notice):
+    year = datetime.now(timezone.utc).year
+    current = build.jobs._announced_closure(notice.format(year, year + 1))
+    assert current.closed_until == f"{year + 1}-01-04"
+    assert build.jobs._announced_closure(notice.format(year - 2, year - 1)) is None
+    assert build.jobs._announced_closure("<p>Cette application est en cours de maintenance.</p>") is None
+
+
+def test_closed_rss_source_reports_the_reopening_date(monkeypatch, tmp_path):
+    year = datetime.now(timezone.utc).year + 1
+    page = f"<!DOCTYPE html><html><p>fermé du 18 décembre {year - 1} au 4 janvier {year} inclus</p></html>"
+    response = type("Response", (), {"content": page.encode(), "raise_for_status": lambda self: None})()
+    monkeypatch.setattr(build.jobs.requests, "get", lambda *args, **kwargs: response)
+    monkeypatch.setattr(build.jobs, "CACHE_PATH", tmp_path / "cache.json")
+    monkeypatch.setattr(build.jobs, "_source_job_cache", {})
+    monkeypatch.setattr(build.jobs, "_load_source_job_cache", lambda: None)
+    _, check, _ = build.jobs._collect_source("Amundi", build.jobs._career_rss_jobs, ("Amundi", "jobs.amundi.com", (1,)), True)
+    assert check["status"] == "error" and check["closed_until"] == f"{year}-01-04"

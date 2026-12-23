@@ -228,3 +228,20 @@ def test_optiver_new_catalogue_pagination(monkeypatch, second_page_fails):
         found = jobs._optiver_jobs()
     assert offsets == ([0,16,16] if second_page_fails else [0,16])
     assert len(found) == 1 and found[0].kind == 'Graduate' and found[0].location == 'Amsterdam'
+
+
+def test_optiver_drops_an_offer_whose_page_is_gone(monkeypatch):
+    row = {"title": "Quantitative Trading Internship (Singapore)", "location": "Singapore", "experience": "Internship",
+           "href": "/join-us/jobs/trading/singapore/quantitative-trading-internship/"}
+
+    def get(url, **kwargs):
+        if url.endswith("/en/api/v1/jobs"):
+            return SimpleNamespace(json=lambda: {"items": [row], "totalCount": 1}, raise_for_status=lambda: None)
+
+        def gone():
+            raise jobs.requests.HTTPError(response=SimpleNamespace(status_code=404))
+        return SimpleNamespace(text="", raise_for_status=gone)
+
+    monkeypatch.setattr(jobs.requests, "get", get)
+    monkeypatch.setattr(jobs, "_cached_detail", lambda job: None)
+    assert jobs._optiver_jobs() == []

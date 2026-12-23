@@ -57,6 +57,11 @@ LEVER = {
 }
 ASHBY = {}
 WORKDAY = {
+    "Invesco": ("invesco.wd1.myworkdayjobs.com", "invesco", "IVZ"),
+    "BlackRock · professionnels": ("blackrock.wd1.myworkdayjobs.com", "blackrock", "BlackRock_Professional"),
+    "RBC Capital Markets · professionnels": ("rbc.wd3.myworkdayjobs.com", "rbc", "RBCGLOBAL1"),
+    "Fidelity International · professionnels": ("fil.wd3.myworkdayjobs.com", "fil", "001"),
+    "State Street": ("statestreet.wd1.myworkdayjobs.com", "statestreet", "Global"),
     "S&P Global Market Intelligence": ("spgi.wd5.myworkdayjobs.com", "spgi", "SPGI_Careers"),
     "LSEG": ("lseg.wd3.myworkdayjobs.com", "lseg", "Careers"),
     "Mizuho": ("mizuho.wd1.myworkdayjobs.com", "mizuho", "mizuhoamericas"),
@@ -148,6 +153,18 @@ CAREER_PORTALS = {
     "BNY": "https://eofe.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/BNY-Careers/jobs",
 }
 CAREER_LISTINGS = {
+    "HSBC · international": (
+        "https://apply.careers.hsbc.com/search/?q=&sortColumn=referencedate&sortDirection=desc",
+        "apply.careers.hsbc.com", "/job/"),
+    "Nomura · professionnels": (
+        "https://careers.nomura.com/Nomura/search/?q=&sortColumn=referencedate&sortDirection=desc",
+        "careers.nomura.com", "/Nomura/job/"),
+    "Eurizon Capital": ("https://jobs.intesasanpaolo.com/search/?q=Eurizon&sortColumn=referencedate&sortDirection=desc",
+                        "jobs.intesasanpaolo.com", "/job/"),
+    "SMBC APAC": ("https://careerasia.smbc.co.jp/search/?q=&sortColumn=referencedate&sortDirection=desc",
+                  "careerasia.smbc.co.jp", "/SMBC/job/"),
+    "SMBC EMEA": ("https://careersemea.smbcgroup.com/search/?q=&sortColumn=referencedate&sortDirection=desc",
+                  "careersemea.smbcgroup.com", "/job/"),
     "BlackRock": ("https://careers.blackrock.com/category/students-and-graduates-jobs/45831/9022304/1",
                   "careers.blackrock.com", "/job/"),
     "SMBC": ("https://careers.smbcgroup.com/search/?q=&sortColumn=referencedate&sortDirection=desc",
@@ -180,6 +197,7 @@ CAREER_LISTINGS = {
     "Ofi Invest": ("https://ofiinvestassetmanagement.flatchr.io/fr/company/ofiinvestassetmanagement/",
                    "ofiinvestassetmanagement.flatchr.io", "/fr/company/ofiinvestassetmanagement/vacancy/"),
 }
+VERIFIED_SUCCESSFACTORS = frozenset({"SMBC EMEA", "SMBC APAC", "Eurizon Capital", "Nomura · professionnels", "HSBC · international"})
 ODDO_ALTAYS_LISTING = "https://recrutement.altays-progiciels.com/oddo/en/recherche.html"
 ORACLE_CAREER_BOARDS = {
     "Tradeweb": ("https://ecnf.fa.us2.oraclecloud.com", "CX", "Tradeweb"),
@@ -271,7 +289,8 @@ _NON_MARKET_ROLE = re.compile(
     r"(?:markets?|clearing|treasury|branch) operations|operations (?:analyst|intern|trainee|associate)|gestionnaire.{0,30}operations|"
     r"consumer financial services|retail banking|branch.{0,30}(?:trainee|banker)|"
     r"financial reporting|reporting financier|cont[r]?ole(?:ur)? de gestion|actifs (?:non cotes|prives)|dette privee|"
-    r"immobilier\w*|real estate|property management)\b", re.IGNORECASE,
+    r"immobilier\w*|real estate|property management|"
+    r"tax(?![- ]exempt)|transfer pricing|fiscalite|agronom\w*|sparen)\b", re.IGNORECASE,
 )
 _MACRO_RESEARCH = re.compile(r"\b(?:recherche en macroeconomie|macroeconomic research)\b", re.I)
 _CORPORATE_ROLE = re.compile(
@@ -377,6 +396,10 @@ JOBTEASER_CITIES = {
 # Brand icons are requested from the employer's own site. If an icon is absent,
 # the card keeps its initials; no third-party logo service receives the visit.
 COMPANY_ICON_HOSTS = {
+    "hsbc": "www.hsbc.com",
+    "invesco": "careers.invesco.com",
+    "eurizoncapital": "www.eurizoncapital.com",
+    "statestreet": "careers.statestreet.com",
     "ostrum": "www.ostrum.com",
     "labanquepostaleam": "www.lbpam.com",
     'spglobalmarketintelligence': 'www.spglobal.com',
@@ -389,6 +412,8 @@ COMPANY_ICON_HOSTS = {
     'marketaxess': 'www.marketaxess.com',
     'blackrock': 'careers.blackrock.com',
     'smbc': 'www.smbcgroup.com',
+    'smbcemea': 'www.smbcgroup.com',
+    'smbcapac': 'www.smbcgroup.com',
     'intesasanpaoloimicib': 'group.intesasanpaolo.com',
     'mirova': 'www.mirova.com',
     'cpram': 'cpram.com',
@@ -656,6 +681,7 @@ def _canonical_company(company: str) -> str:
     text = "".join(char for char in text if not unicodedata.combining(char))
     compact = re.sub(r"\W+", "", text)
     for variants, canonical in (
+        (("hsbc", "hsbccontinentaleurope"), "hsbc"),
         (("tpicap", "tullettprebon", "icap", "liquidnet", "louiscapitalmarkets"), "tpicap"),
         (("bnpparibasassetmanagement", "bnpparibasam"), "bnpparibasam"),
         (("bnpparibascib", "bnpparibas"), "bnpparibas"),
@@ -714,6 +740,8 @@ _MONTH_ALIASES = {
 def _start_period(text: str) -> str:
     plain = _plain_text(text)
     for match in _START.finditer(plain):
+        if re.search(r"\b(?:posting|publication|application)\W*$", plain[:match.start()], re.I):
+            continue  # "Posting Start Date" is when the advert went online.
         period = match.group("period")
         if re.fullmatch(r"asap|dès que possible|imm[ée]diatement|immediate(?:ly)?", period, re.I):
             return "Dès que possible"
@@ -753,13 +781,129 @@ def _title_period(title: str) -> str:
     return f"{abbreviations.get(match[1].casefold(), match[1])} {match[2]}" if match else ""
 
 
+_SEASON_STARTS = {"été": 6, "automne": 9, "hiver": 1, "printemps": 3}
+_SEASON_NAMES = {"summer": "Été", "été": "Été", "autumn": "Automne", "fall": "Automne", "automne": "Automne",
+                 "winter": "Hiver", "hiver": "Hiver", "spring": "Printemps", "printemps": "Printemps"}
+_SEASON = "|".join(_SEASON_NAMES)
+_SHORT_MONTHS = {name[:3]: number for name, number in _MONTH_ALIASES.items() if number and name[:3].isascii()
+                 and name in {"january", "february", "march", "april", "june", "july", "august",
+                              "september", "october", "november", "december"}} | {"sept": 9}
+_ANY_MONTH = rf"(?:{_MONTH}|{'|'.join(_SHORT_MONTHS)})"
+_WIDE_PERIOD = (rf"(?:(?:{_ANY_MONTH})\.?\s*(?:/|or|and|to|ou|et|[-–—])\s*(?:{_ANY_MONTH})\.?,?\s+20\d{{2}}|{_PERIOD}|"
+                rf"(?:\d{{1,2}}(?:er|st|nd|rd|th)?\s+)?(?:of\s+)?(?:{_ANY_MONTH})\.?,?\s+(?:\d{{1,2}}(?:st|nd|rd|th)?,?\s+)?20\d{{2}}|"
+                rf"(?:Q[1-4]|H[12]|S[12]|T[1-4])\s+20\d{{2}}|(?:{_SEASON})\s+(?:of\s+)?20\d{{2}})")
+_COMMENCE = re.compile(
+    r"\b(?:commenc(?:e|es|ing)|start(?:s|ing)?|begin(?:s|ning)?|join(?:ing)?(?:\s+(?:us|(?:the|our)\s+team))?|"
+    r"eintritt(?:stermin|sdatum)?|beginnt?|available|disponible|d[ée]bute(?:ra)?|d[ée]but|d[ée]marrage|[àa] (?:partir|pourvoir))\b"
+    r"(?P<gap>[^.;]{0,60}?)(?<!\w)(?P<period>" + _WIDE_PERIOD + r")(?!\w)", re.I)
+# Words allowed between the verb and the date: anything else describes another event.
+_COMMENCE_GAP = re.compile(
+    r"(?:[\W_]|\b(?:the|in|on|from|as|of|early|mid|late|this|internship|intern|program|programme|placement|person|work|"
+    r"your|is|will|be|date|dates|for|around|approximately|du|de|d|l|le|en|au|la|stage|contrat|souhaitée?|prévue?|"
+    r"ab|am|im|zum|at|beginning|earliest|either|possible|partir|à)\b)*", re.I)
+_FULL_TIME_GAP = re.compile(r"\b(?:a|full|time|role|employment|position|graduate|analyst)\b", re.I)
+_OTHER_EVENT = re.compile(
+    r"\b(?:post(?:ing|ed)|full[ -]?time|employment|applications?|graduat\w*|degree|studies|founded|since|dipl[oô]m\w*)\W*(?:\w+\W+){0,3}$", re.I)
+_DURATION_INTERVAL = re.compile(
+    r"\b(?:duration|dur[ée]e|weeks?|months?|program(?:me)?\s+runs?|internship\s+(?:period|dates?))\b[^.;]{0,30}?"
+    rf"\b(?P<first>{_ANY_MONTH})\.?\s*(?P<year>20\d{{2}})?\s*(?:to|until|through|au|[àa]|[-–—])\s*"
+    rf"(?P<last>{_ANY_MONTH})\.?\s+(?P<end>20\d{{2}})\b", re.I)
+_SOUTHERN = re.compile(r"australi|sydney|melbourne|new zealand|nouvelle-z|auckland|south africa|afrique du sud|johannesburg|"
+                       r"br[ée]sil|brazil|s[ãa]o paulo|argentin|buenos aires|chil[ei]|santiago", re.I)
+
+
+def _month_number(name: str) -> int:
+    name = name.casefold().rstrip(".")
+    return _MONTH_ALIASES.get(name) or _SHORT_MONTHS.get(name, 0)
+
+
+def _normal_period(period: str) -> str:
+    """Write an advertised period in French without making it more precise than it is."""
+    text = " ".join(period.split())
+    if match := re.fullmatch(r"([QTHS])([1-4])\s+(20\d{2})", text, re.I):
+        number = match[2] + ("er" if match[2] == "1" else "e")
+        return f"{number} {'trimestre' if match[1].upper() in 'QT' else 'semestre'} {match[3]}"
+    if match := re.fullmatch(rf"({_SEASON})\s+(?:of\s+)?(20\d{{2}})", text, re.I):
+        return f"{_SEASON_NAMES[match[1].casefold()]} {match[2]}"
+    if start_month(text) and not re.search(rf"\b{_ANY_MONTH}\b.*\b{_ANY_MONTH}\b", text, re.I):
+        return text
+    months = [_month_number(name) for name in re.findall(rf"\b{_ANY_MONTH}\b", text, re.I)]
+    year = re.search(r"20\d{2}", text)
+    if not months or not year:
+        return ""
+    # "December or January 2027" starts in the previous calendar year.
+    first = int(year[0]) - int(len(months) > 1 and months[0] > months[-1])
+    return f"{_MONTH_NAMES[months[0] - 1]} {first}"
+
+
+def _inferred_start_period(job: Opportunity) -> str:
+    """Read starts that carry no "start date" label: verbs, durations, seasons, title cohorts."""
+    text = _plain_text(job.description)
+    years = set(re.findall(r"\b20\d{2}\b", job.title))
+    for match in _COMMENCE.finditer(text):
+        gap, before = match["gap"], text[max(0, match.start() - 60):match.start()]
+        if job.kind == "Graduate":
+            gap = _FULL_TIME_GAP.sub(" ", gap)
+            before = re.sub(r"\b(?:full[ -]?time|employment)\b", " ", before, flags=re.I)
+        if _COMMENCE_GAP.fullmatch(gap) and not _OTHER_EVENT.search(before):
+            period = _normal_period(match["period"])
+            # Last year's boilerplate can survive under a "2027 Graduate" title.
+            if period and not (years and start_month(period)[:4] < min(years)):
+                return period
+    for match in _DURATION_INTERVAL.finditer(text):
+        if _OTHER_EVENT.search(text[max(0, match.start("first") - 60):match.start("first")]):
+            continue
+        first, last = _month_number(match["first"]), _month_number(match["last"])
+        year = int(match["year"] or int(match["end"]) - int(first > last))
+        return f"{_MONTH_NAMES[first - 1]} {year}"
+    if len(years) == 1 and not re.search(r"\b(?:class of|graduating|promotion)\b", job.title, re.I):
+        year = next(iter(years))
+        cohort = re.search(rf"\b({_ANY_MONTH})\.?\s*(?:to|/|or|[-–—])\s*({_ANY_MONTH})\b", job.title, re.I)
+        if cohort and _month_number(cohort[1]) <= _month_number(cohort[2]):
+            return f"{_MONTH_NAMES[_month_number(cohort[1]) - 1]} {year}"
+        if quarter := re.search(r"\b(Q[1-4]|H[12]|T[1-4])\b", job.title):
+            return _normal_period(f"{quarter[1]} {year}")
+        seasons = {_SEASON_NAMES[name.casefold()] for name in re.findall(rf"\b(?:{_SEASON})\b", job.title, re.I)}
+        # "Summer" is December in Sydney: leave those starts unknown.
+        if len(seasons) == 1 and not _SOUTHERN.search(job.location):
+            return f"{next(iter(seasons))} {year}"
+    if not years and not _SOUTHERN.search(job.location):
+        mentions = {(_SEASON_NAMES[season.casefold()], year) for season, year in re.findall(
+            rf"\b({_SEASON})\s+(?:of\s+)?(20\d{{2}})\b", text, re.I)}
+        role = re.search(rf"\b(?:{_SEASON})\s+20\d{{2}}\s+(?:\w+\W+){{0,4}}?(?:intern|analyst|program)|"
+                         rf"\bintern\w*\s+(?:for|in|during)\s+(?:the\s+)?(?:{_SEASON})\s+(?:of\s+)?20\d{{2}}", text, re.I)
+        if len(mentions) == 1 and role:
+            return " ".join(next(iter(mentions)))
+    # "À pourvoir à partir du 1er janvier": the next one after publication.
+    yearless = re.search(rf"[àa] (?:pourvoir|partir) (?:[àa] partir )?du (\d{{1,2}})(?:er)?\s+({_MONTH})\b(?!\s+20\d{{2}})", text, re.I)
+    if yearless and _publication_sort_value(job.published):
+        published = date.fromisoformat(job.published)
+        month = _month_number(yearless[2])
+        return f"{_MONTH_NAMES[month - 1]} {published.year + int(month < published.month)}"
+    return ""
+
+
+def start_label(job: Opportunity) -> str:
+    """The advertised start, or only its year when the title says nothing more."""
+    years = set(re.findall(r"\b20\d{2}\b", job.title))
+    if (not job.start_period and len(years) == 1
+            and next(iter(years)) >= str(datetime.now(timezone.utc).year)
+            and not re.search(r"\b(?:class of|graduating|promotion)\b", job.title, re.I)):
+        return next(iter(years))
+    return _display_offer_date(job.start_period)
+
+
 def _recovered_start_period(job: Opportunity) -> str:
     title_period = _title_period(job.title)
     old_title_month = re.search(rf"\b(?:{_MONTH})\s+\d{{4}}\b", job.title, re.IGNORECASE)
     if (title_period and old_title_month and job.start_period == old_title_month[0]
             and start_month(title_period) != start_month(job.start_period)):
         return title_period
-    return job.start_period or _start_period(job.description) or title_period
+    # A published snapshot stores its display label: neither of these is a known start.
+    known = "" if re.fullmatch(r"Non précisé|20\d{2}", job.start_period or "") else job.start_period
+    if known and not start_month(known):
+        known = _normal_period(known) or known  # "Summer 2028" gains its French label and its month.
+    return known or _start_period(job.description) or title_period or _inferred_start_period(job)
 
 
 def start_month(period: str) -> str:
@@ -788,6 +932,10 @@ def start_month(period: str) -> str:
             return date(int(match[3]), _MONTH_ALIASES[month], int(day)).isoformat()[:7]
         except ValueError:
             return ""
+    if part := re.fullmatch(r"([1-4])(?:er|e) (trimestre|semestre) (20\d{2})", text):
+        return f"{part[3]}-{(int(part[1]) - 1) * (3 if part[2] == 'trimestre' else 6) + 1:02d}"
+    if season := re.fullmatch(r"(été|automne|hiver|printemps) (20\d{2})", text):
+        return f"{season[2]}-{_SEASON_STARTS[season[1]]:02d}"
     month_match = re.search(rf"\b({_MONTH})\s+(20\d{{2}})\b", text)
     if month_match:
         return f"{month_match.group(2)}-{_MONTH_ALIASES[month_match.group(1)]:02d}"
@@ -998,6 +1146,25 @@ def _asset_management_sales_support(title: str, context: str) -> bool:
         and re.search(r"\b(?:join|support)\w*\b.{0,100}\b(?:sales|distribution) (?:desk|team)\b", context, re.I))
 
 
+def _treasury_dealer_support(title: str, context: str) -> bool:
+    """A treasury title needs explicit client-dealer and instrument evidence."""
+    return bool(re.search(r"\btreasury\b", title, re.I)
+        and not re.search(r"\b(?:corporate|retail|operations?|accounting|senior|director)\b", title, re.I)
+        and re.search(r"\b(?:support|assist)\w*\s+(?:(?:our|the)\s+)?customer dealers?\b", context, re.I)
+        and re.search(r"\b(?:fx|foreign exchange|rates|credit|bonds|derivatives)\b", context, re.I))
+
+
+def _investment_specialist_relevant(title: str, context: str) -> bool:
+    """Require investment distribution evidence, rather than a generic specialist title."""
+    text = _offer_search_text(context)
+    return bool(re.search(r"\binvestment specialists?\b", title, re.I)
+        and not re.search(r"\b(?:senior|director|head|retail|corporate|operations)\b", title, re.I)
+        and re.search(r"\b(?:asset management|investment management|gestion d actifs)\b", text)
+        and re.search(r"\b(?:commercialisation des strategies|distribution|institutional clients|"
+                      r"institutional sales|sales team|commerciaux)\b", text)
+        and not _experienced_junior(context))
+
+
 def _market_relevant_with_context(title: str, context: str = "") -> bool:
     """Allow investment-team roles only when an official description confirms context."""
     normalized = unicodedata.normalize("NFKD", context.casefold())
@@ -1022,7 +1189,11 @@ def _market_relevant_with_context(title: str, context: str = "") -> bool:
         return False
     if _market_relevant(title):
         return True
+    if _investment_specialist_relevant(title, context):
+        return True
     if _asset_management_sales_support(title, context):
+        return True
+    if _treasury_dealer_support(title, context):
         return True
     if not re.search(r"\b(?:analyst\w*|gerant\w*|risk manag(?:er|ement)|investment|portfolio|tresor\w*)\b", normalized_title):
         return False
@@ -1052,10 +1223,29 @@ def _excluded_employer(company: str) -> bool:
     return bool(re.search(r"\bpalatine\b", normalized))
 
 
+def _hsbc_securities_services(title: str, context: str) -> bool:
+    """The client/product graduate programme is distinct from operations vacancies."""
+    return bool(re.fullmatch(r"Transaction Banking\s*-\s*Securities Services\s*-\s*(?:Graduate|Internship)",
+                             title.strip(), re.I)
+                and re.search(r"institutional investors", context, re.I)
+                and re.search(r"client management|client service", context, re.I)
+                and re.search(r"product development", context, re.I))
+
+
+def _hsbc_dcm(title: str) -> bool:
+    # These desk internships are labelled Investment Banking on the official site.
+    return bool(re.search(r"\b(?:debt capital markets|dcm)\b", title, re.I)
+                and not re.search(r"\b(?:senior|director|head|retail|corporate|operations|developer)\b", title, re.I))
+
+
 def _family(title: str, context: str = "") -> str:
+    if _hsbc_securities_services(title, context):
+        return "Client Service / Financial Solutions"
     if re.search(r"\banalytics\s*(?:&|and)\s*sales\b", title, re.I):
         return "Client Service / Financial Solutions"
-    if _asset_management_sales_support(title, context):
+    if _investment_specialist_relevant(title, context):
+        return "Asset Management"
+    if _asset_management_sales_support(title, context) or _treasury_dealer_support(title, context):
         return "Sales"
     title = unicodedata.normalize("NFKD", title.casefold())
     title = "".join(char for char in title if not unicodedata.combining(char))
@@ -1119,6 +1309,80 @@ def _kind(title: str, employment: str = "") -> str | None:
                  r"placement (?:year|students?)|year in industry)\b", text):
         return "Stage"
     return None
+
+
+def _blackrock_distribution_role(title: str) -> bool:
+    return bool(re.search(r"\b(?:sales|business development|client servic\w*|client relationship|"
+                          r"institutional (?:distribution|client)|product specialist|client portfolio)\b", title, re.I)
+        and not re.search(r"\b(?:senior|director|vice.president|VP|head|operations?|"
+                          r"retail|corporate|engineer\w*|technology|developer|accounting|"
+                          r"billing|controllers?|finance|back.office|middle.office)\b", title, re.I))
+
+
+def _blackrock_distribution_kind(title: str, context: str, *, candidate: bool = False) -> str | None:
+    """Require junior evidence and institutional or professional-intermediary distribution."""
+    if not _blackrock_distribution_role(title):
+        return None
+    if candidate and not context:
+        return "Graduate"  # Candidate only; never publish without the live detail.
+    experience = list(re.finditer(
+        r"\b(\d+)\s*(?:[-–—]\s*(\d+))?\s*(\+)?\s*years?\b"
+        r"[^.!?;\n]{0,45}\bexperience\b", context, re.I))
+    if (any(int(m[1]) >= 3 or int(m[2] or m[1]) > 3 or m[3] for m in experience)
+            or _experienced_junior(context)
+            or re.search(r"\bretail (?:clients|customers|investors)\b", context, re.I)):
+        return None
+    junior = bool(experience or re.search(
+        r"\b(?:entry[ -]level|recent graduates?|no (?:prior )?experience required)\b", context, re.I))
+    audience = re.search(r"\b(?:institutional (?:clients|distribution|sales)|wholesale distribution)\b", context, re.I)
+    intermediaries = (re.search(r"\bdistribution\b", context, re.I)
+                      and re.search(r"\bfinancial advis[eo]rs?\b", context, re.I))
+    investments = re.search(r"\b(?:investment|asset management|fixed income)\b", context, re.I)
+    return "Graduate" if junior and investments and (audience or intermediaries) else None
+
+
+def _invesco_kind(title: str, employment: str, context: str, *, candidate: bool = False) -> str | None:
+    # Reuse the institutional-distribution junior checks for regular contracts.
+    if not _blackrock_distribution_role(title) or _experienced_junior(context):
+        return None
+    return _kind(title, employment) or _blackrock_distribution_kind(title, context, candidate=candidate)
+
+
+def _invesco_relevant(title: str, context: str, *, candidate: bool = False) -> bool:
+    if not _blackrock_distribution_role(title):
+        return False
+    if candidate and not context:
+        return True  # The live detail must confirm the audience and products.
+    return bool(re.search(r"\b(?:institutional (?:clients|investors|cash.management)|"
+                          r"wholesale (?:clients|distribution)|financial institutions)\b", context, re.I)
+                and re.search(r"\b(?:asset management|investment management|money market|fixed income|funds)\b", context, re.I)
+                and not re.search(r"\b(?:retail (?:clients|investors)|real estate|private equity)\b", context, re.I))
+
+
+def _fidelity_client_role(title: str) -> bool:
+    return bool(re.fullmatch(r"Associate\s*[-–,]?\s*Client Relationship Management", title.strip(), re.I))
+
+
+def _fidelity_relevant(title: str, context: str, *, candidate: bool = False) -> bool:
+    if re.search(r"\b(?:retail|corporate)\b", title, re.I):
+        return False
+    if not _fidelity_client_role(title):
+        return _market_relevant_with_context(title, context)
+    if candidate and not context:
+        return True  # Only a candidate; the live detail must confirm the audience and level.
+    return bool(re.search(r"\basset management\b", context, re.I)
+                and re.search(r"\binstitutional\b", context, re.I)
+                and re.search(r"\bfirst relevant experience\b", context, re.I)
+                and not _experienced_junior(context)
+                and not re.search(r"\b(?:[3-9]|\d{2,})\s*[-–+]?\s*(?:\d+\s*)?years?\b"
+                                  r"[^.!?;\n]{0,45}\bexperience\b|\bretail (?:clients|customers)\b", context, re.I))
+
+
+def _fidelity_kind(title: str, employment: str, context: str, *, candidate: bool = False) -> str | None:
+    if _fidelity_client_role(title):
+        # Graduate is the existing early-career bucket; retain the employer's original title.
+        return "Graduate" if _fidelity_relevant(title, context, candidate=candidate) else None
+    return _kind(title, employment)
 
 
 def _morgan_stanley_kind(title: str, employment: str, description: str) -> str | None:
@@ -1212,8 +1476,21 @@ def _murex_relevant(title: str, context: str = "", *, candidate: bool = False) -
                       r"derivatives|swaps|bonds)\b", context, re.I))
 
 
+def _rbc_kind(title: str, employment: str, context: str = "", *, candidate: bool = False) -> str | None:
+    """An unlabelled DCM analyst needs explicit junior evidence in its own detail."""
+    if re.fullmatch(r"Analyst(?:/Associate)?,\s*Debt Capital Markets", title, re.I):
+        if candidate and not context:
+            return "Graduate"
+        if (not _experienced_junior(context)
+                and re.search(r"\b[01]\s*[-–]\s*2 years of (?:previous )?experience\b", context, re.I)
+                and re.search(r"\binvestment.grade (?:debt|bond)|\bbond (?:issuance|syndication)\b", context, re.I)):
+            return "Graduate"
+        return None
+    return _kind(title, employment)
+
+
 def _rbc_relevant(title: str, context: str = "", *, candidate: bool = False) -> bool:
-    """RBC campus markets desks, with live evidence for debt origination."""
+    """RBC markets desks, with live evidence for debt origination."""
     if (_NON_MARKET_ROLE.search(title) or re.search(
             r"\b(?:senior|sr|director|head|lead|vice president|retail|corporate|wealth|"
             r"operations|reporting|control|securitization|software|developer|quant|research)\b",
@@ -1235,16 +1512,87 @@ def _rbc_relevant(title: str, context: str = "", *, candidate: bool = False) -> 
 FINANCIAL_DATA_EMPLOYERS = frozenset({'S&P Global Market Intelligence','LSEG','Tradeweb','ICE Data Services','MarketAxess'})
 
 
+def _state_street_rotation(title: str) -> bool:
+    return bool(re.fullmatch(r"State Street Markets Entry-Level Rotational\b.*"
+                             r"Professional Development Program,\s*Senior Associate", title, re.I))
+
+
+def _eurizon_relevant(title: str, context: str = "", *, candidate: bool = False) -> bool:
+    """Asset-management distribution, kept separate from markets Sales."""
+    if (not re.search(r"\b(?:international development|institutional sales|distribution|"
+                      r"client relationship|product specialist)\b", title, re.I)
+            or re.search(r"\b(?:retail|corporate|operations?|senior|director|head|"
+                         r"vice.president|back.office|technology)\b", title, re.I)):
+        return False
+    return candidate or bool(not _experienced_junior(context)
+        and re.search(r"\basset management\b", context, re.I)
+        and re.search(r"\b(?:support (?:the |our )?sales team|institutional (?:clients|sales)|"
+                      r"wholesale distribution)\b", context, re.I))
+
+
+def _state_street_kind(title: str, employment: str, context: str = "", *, candidate: bool = False) -> str | None:
+    # The official entry-level programme has a Senior Associate grade. Require
+    # its own description before treating that precise title as a graduate job.
+    if _state_street_rotation(title):
+        if candidate or (re.search(r"\bentry-level candidates\b", context, re.I)
+                         and re.search(r"\bjunior talent\b", context, re.I)):
+            return "Graduate"
+        return None
+    return _kind(title, employment)
+
+
+def _state_street_relevant(title: str, context: str = "", *, candidate: bool = False) -> bool:
+    if re.search(r"\b(?:wealth|retail|corporate|operations?|accounting|settlements?|"
+                 r"technology|software|engineer\w*|data scien\w*|cyber\w*|"
+                 r"transfer agency|back[ -]?office|middle[ -]?office)\b", title, re.I):
+        return False
+    if _state_street_rotation(title):
+        return candidate or bool(_state_street_kind(title, "", context)
+            and re.search(r"\bSales, Trading, Financing\b", context, re.I)
+            and re.search(r"\binstitutional assets\b", context, re.I))
+    if not re.search(r"\b(?:client portfolio management|investment solutions group|"
+                     r"institutional sales|(?:rates|fx|credit|equity|fixed income) sales|"
+                     r"sales (?:and|&) trading|global markets|securities lending)\b", title, re.I):
+        return False
+    if candidate:
+        return True
+    if re.search(r"\bclient portfolio management\b", title, re.I):
+        return bool(re.search(r"\bclient-facing representatives of the investment team\b", context, re.I))
+    if re.search(r"\binvestment solutions group\b", title, re.I):
+        return bool(re.search(r"\bsupport portfolio managers\b", context, re.I))
+    return _market_relevant_with_context(title, context)
+
+
 def _opportunity(title: str, company: str, location: str, employment: str,
                  url: str, published: str, start_period: str = "",
                  role_context: str = "", *, defer_junior_context: bool = False) -> Opportunity | None:
     title = title.strip()
     location = _clean_job_location(location, title)
-    kind = (_tp_icap_kind(title, employment, role_context) if company == "TP ICAP" else
+    blackrock_distribution = company == "BlackRock" and _blackrock_distribution_role(title) and not _kind(title, employment)
+    kind = (_blackrock_distribution_kind(title, role_context, candidate=defer_junior_context)
+            if blackrock_distribution else
+            _invesco_kind(title, employment, role_context, candidate=defer_junior_context)
+            if company == "Invesco" else
+            _state_street_kind(title, employment, role_context, candidate=defer_junior_context)
+            if company == "State Street" else
+            _fidelity_kind(title, employment, role_context, candidate=defer_junior_context)
+            if company == "Fidelity International" else
+            _rbc_kind(title, employment, role_context, candidate=defer_junior_context)
+            if company == "RBC Capital Markets" else
+            _tp_icap_kind(title, employment, role_context) if company == "TP ICAP" else
             _factset_kind(title, employment, role_context) if company == "FactSet" or company in FINANCIAL_DATA_EMPLOYERS else
             _morgan_stanley_kind(title, employment, role_context)
             if company == "Morgan Stanley" else _kind(title, employment))
-    market = (_rbc_relevant(title, role_context, candidate=defer_junior_context)
+    market = (bool(kind) if blackrock_distribution else
+              _invesco_relevant(title, role_context, candidate=defer_junior_context)
+              if company == "Invesco" else
+              _state_street_relevant(title, role_context, candidate=defer_junior_context)
+              if company == "State Street" else
+              _fidelity_relevant(title, role_context, candidate=defer_junior_context)
+              if company == "Fidelity International" else
+              _eurizon_relevant(title, role_context, candidate=defer_junior_context)
+              if company == "Eurizon Capital" else
+              _rbc_relevant(title, role_context, candidate=defer_junior_context)
               if company == "RBC Capital Markets" else
               _murex_relevant(title, role_context, candidate=defer_junior_context)
               if company == "Murex" else
@@ -1257,8 +1605,12 @@ def _opportunity(title: str, company: str, location: str, employment: str,
     if company == 'S&P Global Market Intelligence' and not defer_junior_context:
         if not re.search(r'market intelligence',role_context,re.I):
             return None
+    if company == "HSBC" and (_hsbc_securities_services(title, role_context) or _hsbc_dcm(title)):
+        market = True
     pending_junior = defer_junior_context and not role_context and _junior_analyst(title) and _market_candidate(title)
-    if (not kind or not (market or pending_junior) or _excluded_employer(company) or not _plausible_location(location)
+    pending_fidelity_location = company == "Fidelity International" and defer_junior_context and not role_context
+    if (not kind or not (market or pending_junior) or _excluded_employer(company)
+            or not _plausible_location(location) and not pending_fidelity_location
             or kind == "Graduate" and _junior_analyst(title) and _experienced_junior(role_context)):
         return None
     parsed = urlparse(url)
@@ -1270,7 +1622,20 @@ def _opportunity(title: str, company: str, location: str, employment: str,
     ))
     score = (100 if paris and kind == "Stage" else 70 if paris else 45) + (15 if market_focus else 0)
     family = _family(title, role_context)
-    if company == "PIMCO" and _pimco_client_role(title):
+    if blackrock_distribution:
+        family = "Asset Management"
+    if company == "State Street":
+        if _state_street_rotation(title):
+            family = "Trading / Structuring"
+        elif re.search(r"client portfolio management|investment solutions group", title, re.I):
+            family = "Asset Management"
+        elif re.search(r"\bsecurities lending\b", title, re.I):
+            family = "Trading / Structuring"
+    if company == "Fidelity International" and _fidelity_client_role(title):
+        family = "Client Service / Financial Solutions"
+    if company in {"Eurizon Capital", "Invesco"}:
+        family = "Asset Management"
+    elif company == "PIMCO" and _pimco_client_role(title):
         family = "Asset Management" if re.search(r"\bproduct\b", title, re.I) else "Client Service / Financial Solutions"
     elif company == "Murex" or (company == "FactSet" or company in FINANCIAL_DATA_EMPLOYERS) and _factset_client_solutions(title):
         family = "Client Service / Financial Solutions"
@@ -1518,7 +1883,7 @@ def _optiver_jobs(_slug: str = "", _company: str = "") -> list[Opportunity]:
     else:
         search_failures += 1
 
-    def enrich(job: Opportunity) -> Opportunity:
+    def enrich(job: Opportunity) -> Opportunity | None:
         reused = _cached_detail(job)
         if reused and reused.description:
             return reused
@@ -1530,11 +1895,13 @@ def _optiver_jobs(_slug: str = "", _company: str = "") -> list[Opportunity]:
             return replace(job, description=description[:12_000],
                            start_period=_start_period(description) or _title_period(job.title),
                            published=_jsonld_job_posted(detail.text))
-        except (requests.RequestException, ValueError, TypeError):
+        except (requests.RequestException, ValueError, TypeError) as exc:
+            if getattr(getattr(exc, "response", None), "status_code", None) in (404, 410):
+                return None  # Still in the catalogue, but its page is gone.
             return job  # The current official catalogue already confirms this vacancy.
 
     with ThreadPoolExecutor(max_workers=4, thread_name_prefix="optiver-detail") as pool:
-        found = [job for job in pool.map(enrich, candidates.values()) if _eligible_offer(job)]
+        found = [job for job in pool.map(enrich, candidates.values()) if job and _eligible_offer(job)]
     if search_failures:
         raise _PartialSourceError(found, [], search_failures=search_failures)
     return found
@@ -1737,6 +2104,165 @@ class _CareerHTML(HTMLParser):
             self._anchor = None
 
 
+class _SuccessFactorsPosting(HTMLParser):
+    """Read the job's explicit fields, excluding header/footer office lists."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.fields: dict[str, list[str]] = {}
+        self.metadata: dict[str, str] = {}
+        self.active = ""
+        self.tags: list[str] = []
+        self._skip = 0
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in {"style", "script"}:
+            self._skip += 1
+        if self._skip:
+            return
+        attributes = dict(attrs)
+        if tag == "meta" and attributes.get("itemprop"):
+            self.metadata[attributes["itemprop"]] = attributes.get("content") or ""
+        if not self.active and attributes.get("data-careersite-propertyid") in {
+                "title", "location", "city", "country", "description", "date", "customfield1", "customfield4"}:
+            self.active = attributes["data-careersite-propertyid"]
+            self.fields.setdefault(self.active, [])
+        if self.active and tag not in {"area", "base", "br", "col", "embed", "hr", "img",
+                                            "input", "link", "meta", "param", "source", "track", "wbr"}:
+            self.tags.append(tag)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in {"style", "script"}:
+            self._skip = max(0, self._skip - 1)
+            return
+        if self._skip:
+            return
+        if self.active and tag in self.tags:
+            del self.tags[len(self.tags) - 1 - self.tags[::-1].index(tag):]
+            if not self.tags:
+                self.active = ""
+
+    def handle_data(self, data: str) -> None:
+        if self.active and not self._skip and data.strip():
+            self.fields[self.active].append(data.strip())
+
+
+def _successfactors_date(raw: str) -> str:
+    """Read public ISO or UTC metadata without treating it as a start date."""
+    try:
+        return date.fromisoformat(raw[:10]).isoformat()
+    except ValueError:
+        try:
+            return datetime.strptime(raw, "%a %b %d %H:%M:%S UTC %Y").date().isoformat()
+        except ValueError:
+            return ""
+
+
+def _nomura_professional_kind(title: str, description: str = "", *, candidate: bool = False) -> str | None:
+    """Admit desk roles with explicit early-career evidence, not a generic GM label."""
+    if re.search(r"\b(?:senior|vp|vice president|director|head|operations|support|control|wealth|retail|corporate|developer|engineer|quant\w*)\b", title, re.I):
+        return None
+    generic = title.strip() == "GM-Global Markets"
+    if not generic and not re.search(r"\b(?:sales|trading|trader|structur\w*|rates|credit|dcm)\b", title, re.I):
+        return None
+    if candidate:
+        return "Graduate"
+    if generic and not (re.search(r"looking for a Structurer to join", description, re.I)
+                        and re.search(r"Securitized Products sales and trading teams", description, re.I)):
+        return None
+    if _experienced_junior(description):
+        return None
+    kind = _kind(title, "")
+    if kind:
+        return kind
+    if re.search(r"\bExperience\s*:?\s*0\s*[-–]\s*[12]\s+years?\b", description, re.I):
+        return "Graduate"
+    return None
+
+
+def _successfactors_detail(url: str, company: str, page_html: str, page: _CareerHTML,
+                          fallback_title: str = "") -> Opportunity | None:
+    parsed = urlparse(url)
+    _, host, prefix = CAREER_LISTINGS[company]
+    identity = re.fullmatch(re.escape(prefix) + r"[^/]+/([1-9][0-9]*)/", parsed.path)
+    if company == "HSBC · international":
+        identity = re.fullmatch(r"/(?:emergingtalent/)?job/[^/]+/([1-9][0-9]*)/", parsed.path)
+    if parsed.scheme != "https" or parsed.hostname != host or not identity:
+        raise ValueError(f"Lien {company} invalide")
+    posting = _SuccessFactorsPosting()
+    posting.feed(page_html)
+    fields = {key: " ".join(value) for key, value in posting.fields.items()}
+    title, description, location = (fields.get(key, "") for key in ("title", "description", "location"))
+    if (company in {"Nomura · professionnels", "HSBC · international"} and fallback_title
+            and _canonical_title(title) != _canonical_title(fallback_title)):
+        raise ValueError(f"Fiche {company} sans annonce correspondante")
+    if company == "SMBC APAC":
+        # APAC's location field is only the country; Office Location is the workplace.
+        location = fields.get("customfield1", "")
+    if company == "Nomura · professionnels":
+        city, country = fields.get("city", ""), fields.get("country", "")
+        location = f"{city}, {country}" if city and country else ""
+    if re.search(r"no longer (?:available|accepting applications)|position (?:has been filled|is closed)",
+                 " ".join(page.parts), re.I):
+        return None
+    if not title or not description or not location:
+        raise ValueError(f"Fiche {company} incomplète")
+    if company == "Eurizon Capital" and not re.match(r"Eurizon Capital\b", fields.get("customfield4", ""), re.I):
+        raise ValueError("Employeur Eurizon non vérifié")
+    if not any((target := urlparse(urljoin(url, href))).scheme == "https"
+               and target.hostname == parsed.hostname and not target.username and not target.password
+               and target.path == f"/talentcommunity/apply/{identity[1]}/"
+               for href, _ in page.links):
+        raise ValueError(f"Candidature {company} ouverte non vérifiée")
+    if company == "HSBC · international" and re.search(
+            r"\b(?:retail|corporates?|COO|business manag(?:er|ement))\b", title, re.I):
+        return None
+    # Each source keeps its own desk or distribution scope.
+    if company == "Eurizon Capital":
+        if not _eurizon_relevant(title, description):
+            return None
+    elif company == "Nomura · professionnels":
+        if not _nomura_professional_kind(title, description):
+            return None
+    elif (not re.search(r"\b(?:sales|trading|broker|broking|dcm|debt capital markets?|treasury|"
+                      r"client solutions|securities (?:services|lending)|repo)\b", title, re.I)
+            or re.search(r"\b(?:corporate|retail|operations?|back.office|developer|engineer|"
+                         r"technology|IT|senior|director|vice.president|AVP|VP)\b", title, re.I)):
+        return None
+    if company == "SMBC APAC" and re.search(r"\btreasury\b", title, re.I):
+        if not (re.search(r"\b(?:customer dealers?|sales|trading)\b", description, re.I)
+                and re.search(r"\b(?:fx|foreign exchange|rates|credit|bonds|derivatives)\b", description, re.I)):
+            return None
+    deadline = _successfactors_date(posting.metadata.get("validThrough", ""))
+    if company in {"Eurizon Capital", "Nomura · professionnels", "HSBC · international"} and posting.metadata.get("validThrough") and not deadline:
+        raise ValueError(f"Échéance {company} invalide")
+    if deadline and deadline < datetime.now(timezone.utc).date().isoformat():
+        return None
+    published = (_successfactors_date(posting.metadata.get("datePosted", ""))
+                 or _career_publication_date(fields.get("date", "")))
+    if published > datetime.now(timezone.utc).date().isoformat():
+        published = ""
+    employment = ""
+    employer = company if company == "Eurizon Capital" else "SMBC"
+    if company == "HSBC · international":
+        employer = "HSBC"
+    if company == "Nomura · professionnels":
+        employer = "Nomura"
+        employment = _nomura_professional_kind(title, description)
+        if not employment:
+            return None
+    start_period = _start_period(description)
+    if company == "HSBC · international" and not start_period:
+        available = re.search(rf"\bavailable (?:to work\s+full time\s+)?from\s+({_PERIOD})", description, re.I)
+        start_period = available[1] if available else ""
+    job = _opportunity(title, employer, location, employment, url, published,
+                       start_period, role_context=description)
+    return replace(job, description=description[:12_000], deadline=deadline,
+                   family=("Trading / Structuring" if company == "Nomura · professionnels" and title == "GM-Global Markets"
+                           else "Capital Markets" if re.search(r"\bdcm\b|debt capital markets?", title, re.I) else job.family),
+                   source=f"Site carrière · {company}") if job else None
+
+
 def _jsonld_jobposting(page_html: str) -> dict:
     """Return the first official JobPosting JSON-LD object, if present."""
     scripts = re.findall(
@@ -1920,7 +2446,7 @@ def _career_detail(url: str, company: str, fallback_title: str = "",
     portal_company = company
     if html_override is None:
         response = requests.get(url, timeout=(8, 20))
-        if company in {"Fidelity International", "Nomura"} and response.status_code in (404, 410):
+        if company in {"Fidelity International", "Nomura"} | VERIFIED_SUCCESSFACTORS and response.status_code in (404, 410):
             return None
         response.raise_for_status()
         page_html = response.text
@@ -1929,6 +2455,11 @@ def _career_detail(url: str, company: str, fallback_title: str = "",
     page = _CareerHTML()
     page.feed(page_html)
     text = " ".join(page.parts)
+    if company in VERIFIED_SUCCESSFACTORS:
+        if (company == "Eurizon Capital" and fallback_title and page.primary_headings
+                and _canonical_title(page.primary_headings[0]) != _canonical_title(fallback_title)):
+            raise ValueError("Fiche Eurizon sans annonce correspondante")
+        return _successfactors_detail(url, company, page_html, page, fallback_title)
     if company == "Nomura":
         return _nomura_detail(url, page_html, page, fallback_title)
     if company == "Fidelity International":
@@ -2646,7 +3177,10 @@ def _axa_jobs() -> list[Opportunity]:
         anchors = list(re.finditer(r'<a\b(?=[^>]*\bsearch-results-list__job-link\b)[^>]*>.*?</a>', body, re.I | re.S))
         if number == 1 and not anchors:
             raise ValueError("AXA : aucune fiche de stage dans la liste publique")
-        total = re.search(r'class="pagination-current"[^>]*max="(\d+)"', body)
+        # The only visible paginator can belong to the editorial results; the
+        # job list states its own page count.
+        total = (re.search(r'\bid="search-results"[^>]*\bdata-total-pages="(\d+)"', body)
+                 or re.search(r'class="pagination-current"[^>]*max="(\d+)"', body))
         if total:
             pages = max(pages, int(total.group(1)))
         links = {anchor.group() for anchor in anchors}
@@ -2713,9 +3247,11 @@ def _career_page_jobs(company: str, config: tuple[str, str, str]) -> list[Opport
         listings.append("https://jobs.caceis.com/pages/offre/listeoffre.aspx?facet_Country=119&lcid=1036&showSearchUrl=1")
     last_error: requests.RequestException | None = None
     listing_failures = 0
+    closure: _SourceClosedError | None = None
     successful_pages = 0
     direct_links = 0
     visited: set[str] = set()
+    successfactors_page_ids: set[tuple[str, ...]] = set()
     def read_listing(listing_url: str) -> tuple[str, str]:
         response = requests.get(listing_url, timeout=(8, 25))
         response.raise_for_status()
@@ -2724,6 +3260,8 @@ def _career_page_jobs(company: str, config: tuple[str, str, str]) -> list[Opport
     with ThreadPoolExecutor(max_workers=4) as pool:
         while listings:
             batch = [url for url in listings if url not in visited]
+            if company in VERIFIED_SUCCESSFACTORS:
+                batch = batch[:1]  # Stop before another public request on a refusal.
             if not batch:
                 break
             visited.update(batch)
@@ -2732,6 +3270,10 @@ def _career_page_jobs(company: str, config: tuple[str, str, str]) -> list[Opport
                 try:
                     listing_url, html = future.result()
                 except requests.RequestException as exc:
+                    if (company in VERIFIED_SUCCESSFACTORS and isinstance(exc, requests.HTTPError)
+                            and exc.response is not None
+                            and (exc.response.status_code in (403, 429) or _http_retry_not_before(exc))):
+                        raise
                     last_error = exc
                     listing_failures += 1
                     continue
@@ -2748,8 +3290,60 @@ def _career_page_jobs(company: str, config: tuple[str, str, str]) -> list[Opport
                         and (match := re.search(re.escape(path_prefix) + r"(\d+)-[^/]+/en-GB$", urlparse(href).path))}
                     if not total or len(identities) != int(total[1]):
                         raise ValueError(f"Catalogue {'Fidelity' if company == 'Fidelity International' else company} incomplet : pagination non vérifiée")
-                if company in {"SMBC", "Intesa Sanpaolo IMI CIB"}:
+                if company in {"SMBC", "Intesa Sanpaolo IMI CIB"} | VERIFIED_SUCCESSFACTORS:
+                    if company in VERIFIED_SUCCESSFACTORS:
+                        total = re.search(r"Results\s+\d+\s+to\s+\d+\s+of\s+(\d+)", html, re.I)
+                        if company == "HSBC · international":
+                            total = re.search(r'jobRecordsFound:\s*parseInt\("(\d+)"\)', html)
+                        if company == "Nomura · professionnels":
+                            total = re.search(r"Results\s+\d+\s*[–-]\s*\d+\s+of\s+(\d+)", _plain_text(html), re.I)
+                        empty = re.search(r"There are currently no open positions", html, re.I)
+                        if company == "Eurizon Capital":
+                            total = total or re.search(r"Risultati\s+\d+\s*[–-]\s*\d+\s+di\s+(\d+)", _plain_text(html), re.I)
+                            empty = empty or re.search(r"non ci sono (?:attualmente )?posizioni aperte", _plain_text(html), re.I)
+                        if not total and not empty:
+                            raise ValueError(f"Catalogue {company} incomplet")
+                        start = int(dict(parse_qsl(urlparse(listing_url).query)).get("startrow", "0"))
+                        posting_pattern = (r"/(?:SMBC|SMBC_GS|JRI)/job/[^/]+/([1-9][0-9]*)/"
+                                           if company == "SMBC APAC" else r"/job/[^/]+/([1-9][0-9]*)/")
+                        if company == "HSBC · international":
+                            posting_pattern = r"/(?:emergingtalent/)?job/[^/]+/([1-9][0-9]*)/"
+                        identities = {match[1] for href, _ in page.links
+                            if (parsed := urlparse(urljoin(listing_url, href))).hostname == host
+                            and (match := re.fullmatch(posting_pattern, parsed.path))}
+                        page_size = 100 if company == "Nomura · professionnels" else 25
+                        if company == "HSBC · international":
+                            size = re.search(r'jobRecordsPerPage:\s*parseInt\("(\d+)"\)', html)
+                            if not size or int(size[1]) != page_size:
+                                raise ValueError("Pagination HSBC non vérifiée")
+                        if company == "Nomura · professionnels":
+                            posting_pattern = r"/Nomura/job/[^/]+/([1-9][0-9]*)/"
+                            identities = {match[1] for href, _ in page.links
+                                if (parsed := urlparse(urljoin(listing_url, href))).hostname == host
+                                and (match := re.fullmatch(posting_pattern, parsed.path))}
+                        expected = min(page_size, max(0, int(total[1]) - start)) if total else 0
+                        if len(identities) != expected or total and not expected and not (
+                                company == "HSBC · international" and int(total[1]) == 0 and start == 0):
+                            raise ValueError(f"Page {company} incomplète")
+                        if company in {"Eurizon Capital", "Nomura · professionnels", "HSBC · international"} and identities:
+                            signature = tuple(sorted(identities))
+                            if signature in successfactors_page_ids:
+                                raise ValueError(f"Pagination {company} répétée")
+                            successfactors_page_ids.add(signature)
+                        # Derive every offset from the employer's total, including
+                        # pages not yet present in the visible navigation window.
+                        for offset in range(page_size, int(total[1]) if total else 0, page_size):
+                            if offset >= 2500:
+                                raise ValueError(f"Catalogue {company} au-delà de la limite vérifiée")
+                            candidate = listing + "&startrow=" + str(offset)
+                            if candidate not in visited and candidate not in listings:
+                                listings.append(candidate)
                     for href in re.findall(r'href=["\']([^"\']+)["\']', html, re.I):
+                        if company in {"Nomura · professionnels", "HSBC · international"}:
+                            # All offsets come from the verified total above.
+                            # Navigation also exposes startrow=0 and reordered
+                            # queries, which would reload the first page.
+                            continue
                         candidate = urljoin(listing_url, __import__('html').unescape(href))
                         parsed_page = urlparse(candidate)
                         offset = dict(parse_qsl(parsed_page.query)).get('startrow', '')
@@ -2791,6 +3385,7 @@ def _career_page_jobs(company: str, config: tuple[str, str, str]) -> list[Opport
                                 and 2 <= int(number[1]) <= 25 and len(listings) < 25
                                 and candidate not in listings):
                             listings.append(candidate)
+                closure = closure or _announced_closure(html)
                 links_to_process: list[tuple[str, str]] = []
                 current_heading = ""
                 if company == "La Banque Postale":
@@ -2823,19 +3418,35 @@ def _career_page_jobs(company: str, config: tuple[str, str, str]) -> list[Opport
                         page_number = dict(parse_qsl(parsed.query)).get("page", "")
                         if page_number.isdigit() and 1 <= int(page_number) <= 25 and url not in visited and url not in listings:
                             listings.append(url)
-                    prefixes = ("/offre-de-emploi/emploi-", "/job/emploi-") if company == "CACEIS" else (path_prefix,)
+                    prefixes = (("/job/", "/emergingtalent/job/") if company == "HSBC · international" else
+                                ("/offre-de-emploi/emploi-", "/job/emploi-") if company == "CACEIS" else (path_prefix,))
                     if parsed.scheme != "https" or parsed.hostname != host or not parsed.path.startswith(prefixes):
                         continue
                     if parsed.path.rstrip("/") == path_prefix.rstrip("/") and not parsed.query:
                         continue
                     direct_links += 1
-                    market_label = _market_candidate(label) or (company == "BlackRock" and bool(_kind(label,""))) or (
+                    market_label = (_eurizon_relevant(label, candidate=True) if company == "Eurizon Capital"
+                                    else _market_candidate(label)) or (
+                        company == "SMBC APAC" and bool(re.search(r"\btreasury\b", label, re.I))
+                    ) or (company == "BlackRock" and bool(_kind(label,""))) or (
                         company == "Ofi Invest" and bool(re.search(
                             r"analyste\s+(?:cr[eÃ©]dit|obligataire)|fixed\s+income\s+analyst|credit\s+analyst",
                             label, re.IGNORECASE,
                         ))
                     )
+                    if company == "HSBC · international":
+                        market_label = bool((_hsbc_dcm(label) or _market_candidate(label) or re.fullmatch(
+                            r"Transaction Banking\s*-\s*Securities Services\s*-\s*(?:Graduate|Internship)", label, re.I))
+                            and not re.search(r"\b(?:retail|corporates?|COO|business manag(?:er|ement)|operations|developer|engineer|technology|senior|director|VP|AVP)\b", label, re.I))
+                    if company == "Nomura · professionnels":
+                        market_label = bool(_nomura_professional_kind(label, candidate=True))
+                        if not re.fullmatch(re.escape(path_prefix) + r"[^/]+/[1-9][0-9]*/", parsed.path):
+                            continue
+                        url = f"https://{host}{parsed.path}"
                     if market_label:
+                        if (company in VERIFIED_SUCCESSFACTORS and company != "Nomura · professionnels"
+                                and not _kind(label, "")):
+                            continue  # Do not request senior or unrelated job details.
                         if company == "Nomura":
                             identity = re.search(r"/opp/(\d+)-", parsed.path)[1]
                             if identity in nomura_ids:
@@ -2844,25 +3455,60 @@ def _career_page_jobs(company: str, config: tuple[str, str, str]) -> list[Opport
                         links[url] = label
     if not successful_pages and last_error:
         raise last_error
-    if successful_pages and not direct_links and company not in {"Fidelity International", "Nomura"}:
+    if closure and not direct_links:
+        raise closure
+    if successful_pages and not direct_links and company not in {"Fidelity International", "Nomura"} | VERIFIED_SUCCESSFACTORS:
         raise ValueError("aucun lien d'offre directe dans les pages carrières publiques")
     detail_errors: list[Exception] = []
     failed_urls: list[str] = []
+    detail_pause: list[requests.HTTPError] = []
     def load(pair: tuple[str, str]) -> Opportunity | None:
+        if detail_pause:
+            failed_urls.append(pair[0])
+            return None
         try:
             job = _career_detail(pair[0], "BNP Paribas" if company == "BNP Paribas Asset Management" else company, pair[1])
             return replace(job, company="BNP Paribas Asset Management") if job and company == "BNP Paribas Asset Management" else job
         except (requests.RequestException, ValueError, TypeError) as exc:
+            if (company in VERIFIED_SUCCESSFACTORS and isinstance(exc, requests.HTTPError)
+                    and exc.response is not None
+                    and (exc.response.status_code in (403, 429) or _http_retry_not_before(exc))):
+                detail_pause.append(exc)
             detail_errors.append(exc)
             failed_urls.append(pair[0])
             return None
-    with ThreadPoolExecutor(max_workers=5) as pool:
+    with ThreadPoolExecutor(max_workers=1 if company in VERIFIED_SUCCESSFACTORS else 5) as pool:
         jobs = [job for job in pool.map(load, list(links.items())) if job]
     if not jobs and detail_errors:
         raise detail_errors[0]
     if listing_failures or failed_urls:
-        raise _PartialSourceError(jobs, failed_urls, search_failures=listing_failures)
-    return jobs
+        raise _PartialSourceError(jobs, failed_urls, search_failures=listing_failures,
+            retry_not_before=_http_retry_not_before(detail_pause[0]) if detail_pause else "")
+    return _deduplicate_opportunities(jobs) if company in VERIFIED_SUCCESSFACTORS else jobs
+
+
+class _SourceClosedError(ValueError):
+    """The employer announces that its careers site is closed until a given date."""
+
+    def __init__(self, until: date):
+        super().__init__(f"site carrière fermé jusqu'au {until.strftime('%d/%m/%Y')} inclus (annonce de l'employeur)")
+        self.closed_until = until.isoformat()
+
+
+def _announced_closure(text: str) -> _SourceClosedError | None:
+    """Read a dated closure notice, such as the year-end closure of a careers site."""
+    day = rf"\d{{1,2}}(?:er|st|nd|rd|th)?\s+(?:{_MONTH})"
+    match = re.search(rf"\bferm[ée]e?s?\s+(?:du|depuis le)\s+{day}(?:\s+20\d{{2}})?\s+(?:au|jusqu['’]au)\s+({day}\s+20\d{{2}})\b|"
+                      rf"\bclosed\s+from\s+{day}(?:\s+20\d{{2}})?\s+(?:to|until)\s+({day}\s+20\d{{2}})\b",
+                      _plain_text(text), re.I)
+    if not match:
+        return None
+    number, month, year = re.match(r"(\d+)\D*?\s+(\S+)\s+(\d{4})", match[1] or match[2]).groups()
+    try:
+        until = date(int(year), _MONTH_ALIASES[month.casefold()], int(number))
+    except ValueError:
+        return None
+    return _SourceClosedError(until) if until >= datetime.now(timezone.utc).date() else None
 
 
 class _PartialSourceError(ValueError):
@@ -3732,6 +4378,10 @@ def _career_rss_jobs(company: str, host: str, contracts: tuple[int, ...]) -> lis
                 params={"LCID": 1036, "Rss_Contract": contract}, timeout=(8, 25),
             )
             response.raise_for_status()
+            if b"<rss" not in response.content[:2000]:
+                closure = _announced_closure(response.content.decode("utf-8", "replace"))
+                if closure:
+                    raise closure
             root = ElementTree.fromstring(response.content)
             if root.tag != "rss" or root.find("channel") is None:
                 raise ValueError(f"{host}: réponse sans flux RSS valide")
@@ -4088,6 +4738,46 @@ def _subsidiary_jobs(company: str) -> list[Opportunity]:
     return _bpce_open_data_jobs('',company)
 
 
+def _bpce_investment_specialist_detail(job: Opportunity, application_url: str) -> Opportunity | None:
+    """Verify an Ostrum listing against its public employer record, without opening an application."""
+    parsed = urlparse(application_url)
+    identity = re.fullmatch(r"/hcmUI/CandidateExperience/fr/sites/CX/job/([1-9][0-9]*)/apply/email", parsed.path)
+    if (parsed.scheme != "https" or parsed.hostname != "ekez.fa.em2.oraclecloud.com"
+            or parsed.username or parsed.password or parsed.port or not identity):
+        raise ValueError("Référence employeur Ostrum absente ou invalide")
+    response = requests.get(
+        "https://ekez.fa.em2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails",
+        params={"onlyData": "true", "expand": "all", "finder": f"ById;Id={identity[1]},siteNumber=CX"},
+        timeout=(8, 20),
+    )
+    if response.status_code in (404, 410):
+        return None
+    response.raise_for_status()
+    payload = response.json()
+    if not isinstance(payload, dict) or not isinstance(payload.get("items"), list):
+        raise ValueError("Fiche employeur Ostrum invalide")
+    if not payload["items"]:
+        return None  # A listing without a current employer record cannot be published.
+    if len(payload["items"]) != 1 or not isinstance(payload["items"][0], dict):
+        raise ValueError("Fiche employeur Ostrum ambiguë")
+    info = payload["items"][0]
+    if (str(info.get("Id")) != identity[1]
+            or _canonical_title(str(info.get("Title") or "")) != _canonical_title(job.title)
+            or not _plain_text(str(info.get("ExternalDescriptionStr") or ""))):
+        raise ValueError("Fiche employeur Ostrum incomplète ou différente")
+    context = _plain_text(str(info["ExternalDescriptionStr"]))
+    if not re.search(r"\bOstrum\b", context, re.I) or not _investment_specialist_relevant(job.title, context):
+        return None
+    def posting_date(key: str) -> str:
+        raw = str(info.get(key) or "")[:10]
+        return date.fromisoformat(raw).isoformat() if raw else ""
+    published = posting_date("ExternalPostedStartDate")
+    if published and published > datetime.now(timezone.utc).date().isoformat():
+        return None
+    verified = replace(job, published=published, deadline=posting_date("ExternalPostedEndDate"))
+    return verified if _eligible_offer(verified) else None
+
+
 def _bpce_open_data_jobs(_slug: str = "", _company: str = "") -> list[Opportunity]:
     """Use the public BPCE dataset; never synthesize a direct offer URL."""
     endpoint = ("https://bpce.opendatasoft.com/api/explore/v2.1/catalog/datasets/"
@@ -4099,7 +4789,9 @@ def _bpce_open_data_jobs(_slug: str = "", _company: str = "") -> list[Opportunit
         response = requests.get(endpoint, timeout=(5, 45))
     response.raise_for_status()
     payload = response.json()
-    rows = payload.get("results", []) if isinstance(payload, dict) else payload
+    if _company == "Ostrum AM" and not isinstance(payload, list):
+        raise ValueError("Export complet Ostrum indisponible")
+    rows = payload.get("results") if isinstance(payload, dict) else payload
     if not isinstance(rows, list):
         raise ValueError("format Open Data BPCE inconnu")
 
@@ -4120,19 +4812,26 @@ def _bpce_open_data_jobs(_slug: str = "", _company: str = "") -> list[Opportunit
         return ""
 
     jobs: list[Opportunity] = []
+    failed_urls: list[str] = []
+    specialist_urls: set[str] = set()
     for row in rows:
         if not isinstance(row, dict):
+            if _company == "Ostrum AM":
+                raise _PartialSourceError(jobs, [], search_failures=1)
             continue
         title = field(row, "intitule", "intitule_du_poste", "intitule_offre", "titre", "titre_offre", "title", "job_title")
-        if not _market_relevant(title):
-            continue
         company = field(row, "organization", "entreprise", "employeur", "entite", "entite_recruteuse", "societe", "company", "brand")
+        if _company == "Ostrum AM" and (not title or not company):
+            raise _PartialSourceError(jobs, [], search_failures=1)
         if _company in {'Ostrum AM','Mirova'}:
             expected = 'ostrum' if _company == 'Ostrum AM' else 'mirova'
             if expected not in _canonical_company(company):
                 continue
             company = _company
         description = field(row, "description", "descriptif", "description_du_poste", "mission", "missions")
+        specialist = (_company == "Ostrum AM" and _investment_specialist_relevant(title, description))
+        if not _market_relevant(title) and not specialist:
+            continue
         if not company:
             company = "Employeur non précisé (BPCE)"
         if _excluded_employer(company) or "Banque Palatine" in description:
@@ -4161,10 +4860,27 @@ def _bpce_open_data_jobs(_slug: str = "", _company: str = "") -> list[Opportunit
         explicit_start = field(row, "date_de_debut", "date_debut", "date_prise_de_poste", "job_start_date")
         job = _opportunity(title, company, location, contract, link, published,
                            _start_period(f"Date de début : {explicit_start}")
-                           or _start_period(description) or _title_period(title))
+                           or _start_period(description) or _title_period(title), role_context=description)
         if job:
-            jobs.append(replace(job, source="Site carrière · BPCE Open Data", description=description[:12_000]))
-    return jobs
+            job = replace(job, source="Site carrière · BPCE Open Data", description=description[:12_000])
+            if specialist:
+                if job.url in specialist_urls:
+                    continue
+                specialist_urls.add(job.url)
+                try:
+                    job = _bpce_investment_specialist_detail(job, field(row, "apply_url"))
+                except (requests.RequestException, ValueError, TypeError) as exc:
+                    failed_urls.append(link)
+                    if (isinstance(exc, requests.HTTPError) and exc.response is not None
+                            and (exc.response.status_code in (403, 429) or _http_retry_not_before(exc))):
+                        raise _PartialSourceError(jobs, failed_urls,
+                            retry_not_before=_http_retry_not_before(exc)) from exc
+                    continue
+            if job:
+                jobs.append(job)
+    if failed_urls:
+        raise _PartialSourceError(jobs, failed_urls)
+    return _deduplicate_opportunities(jobs) if _company == "Ostrum AM" else jobs
 
 
 def _jobteaser_from_sitemap_url(url: str) -> Opportunity | None:
@@ -4458,7 +5174,15 @@ def _workday_jobs(company: str, board: tuple[str, str, str], *, _client=None) ->
 
 
 def _workday_live_jobs(company: str, board: tuple[str, str, str], *, _client=None) -> list[Opportunity]:
-    verified_feed = company in {"TP ICAP", "Capital Group", "FactSet", "PIMCO", "Murex", "RBC Capital Markets", "S&P Global Market Intelligence", "LSEG", "Mizuho"}
+    blackrock_professional = company == "BlackRock · professionnels"
+    if blackrock_professional:
+        company = "BlackRock"
+    rbc_professional = company == "RBC Capital Markets · professionnels"
+    if rbc_professional:
+        company = "RBC Capital Markets"
+    if company == "Fidelity International · professionnels":
+        company = "Fidelity International"
+    verified_feed = blackrock_professional or company in {"Invesco", "Fidelity International", "State Street", "TP ICAP", "Capital Group", "FactSet", "PIMCO", "Murex", "RBC Capital Markets", "S&P Global Market Intelligence", "LSEG", "Mizuho"}
     if company == "BBVA" and _client is None:
         # Reuse one connection: repeated parallel TLS connections to BBVA time out.
         with requests.Session() as session:
@@ -4562,6 +5286,8 @@ def _workday_live_jobs(company: str, board: tuple[str, str, str], *, _client=Non
                 if not path.startswith("/job/"):
                     continue
                 title = str(item.get("title") or "")
+                if blackrock_professional and not _blackrock_distribution_role(title):
+                    continue
                 if company == "Citi" and re.search(r"\b(?:operations|reference data|product control)\b", title, re.I):
                     continue  # Operational programmes are not markets desk roles.
                 job = _opportunity(
@@ -4624,7 +5350,30 @@ def _workday_live_jobs(company: str, board: tuple[str, str, str], *, _client=Non
                 if (info.get("canApply") is not True or not info.get("title")
                         or not description or not info.get("location")):
                     raise ValueError("Fiche Workday incomplète")
-                if company in {"PIMCO", "Murex", "RBC Capital Markets"}:
+                if blackrock_professional:
+                    identity = re.search(r"_(R\d+)(?:-\d+)?$", path)
+                    if (not identity or info.get("jobReqId") != identity[1]
+                            or info["title"] != job.title):
+                        raise ValueError("Référence BlackRock incohérente")
+                    if not _blackrock_distribution_kind(info["title"], _plain_text(description)):
+                        return None
+                if company == "State Street":
+                    identity = re.search(r"_(R-\d+)(?:-\d+)?$", path)
+                    if not identity or info.get("jobReqId") != identity[1]:
+                        raise ValueError("Référence State Street incohérente")
+                if company == "Fidelity International":
+                    identity = re.search(r"_(J\d+)(?:-\d+)?$", path)
+                    if not identity or info.get("jobReqId") != identity[1]:
+                        raise ValueError("Référence Fidelity incohérente")
+                if rbc_professional:
+                    identity = re.search(r"_(R-\d+)(?:-\d+)?$", path)
+                    if not identity or info.get("jobReqId") != identity[1]:
+                        raise ValueError("Référence RBC incohérente")
+                if company == "Invesco":
+                    identity = re.search(r"_(R-\d+)(?:-\d+)?$", path)
+                    if not identity or info.get("jobReqId") != identity[1]:
+                        raise ValueError("Référence Invesco incohérente")
+                if blackrock_professional or company in {"Invesco", "State Street", "PIMCO", "Murex", "RBC Capital Markets"}:
                     locations = [location] + [place for place in (info.get("additionalLocations") or [])
                                               if isinstance(place, str) and place.strip()]
                     location = "; ".join(dict.fromkeys(locations))
@@ -4634,7 +5383,15 @@ def _workday_live_jobs(company: str, board: tuple[str, str, str], *, _client=Non
                     _start_period(description) or _title_period(str(info["title"])), role_context=_plain_text(description))
                 if not revised:
                     return None
-                deadline = str(info.get("validThrough") or "")[:10]
+                deadline = str(info.get("validThrough") or (info.get("endDate") if blackrock_professional or company == "Invesco" else "") or "")[:10]
+                if company == "Fidelity International":
+                    closing = re.search(r"\bApplication Deadline:\s*(\d{1,2} [A-Za-z]+ 20\d{2})\b",
+                                        _plain_text(description), re.I)
+                    if closing:
+                        try:
+                            deadline = datetime.strptime(closing[1], "%d %B %Y").date().isoformat()
+                        except ValueError:
+                            pass
                 try:
                     deadline = date.fromisoformat(deadline).isoformat()
                 except ValueError:
@@ -4642,6 +5399,22 @@ def _workday_live_jobs(company: str, board: tuple[str, str, str], *, _client=Non
                 # Workday startDate is the publication date; the programme dates
                 # below are explicit employer text, never inferred from graduation.
                 start = revised.start_period
+                if company == "Invesco" and not start:
+                    explicit = re.search(rf"\bkicking off in\s+({_MONTH})\s+(20\d{{2}})\b", _plain_text(description), re.I)
+                    if explicit:
+                        start = f"{explicit[1]} {explicit[2]}"
+                if company == "State Street" and not start:
+                    explicit = re.search(r"\bCandidates must be able to work on a full-time basis from "
+                                         r"([A-Z][a-z]+ 20\d{2})\b", _plain_text(description), re.I)
+                    if explicit:
+                        try:
+                            start = datetime.strptime(explicit[1], "%B %Y").strftime("%B %Y")
+                        except ValueError:
+                            pass
+                    cohort = re.search(r"\b(20\d{2}) Summer Internship\b|"
+                                       r"\bSummer Internship (20\d{2})\b", revised.title, re.I)
+                    if not start and cohort:
+                        start = f"Summer {cohort[1] or cohort[2]}"
                 if company == "RBC Capital Markets":
                     published, deadline = _rbc_posting_dates(info, _plain_text(description))
                     revised = replace(revised, published=published)
@@ -4657,7 +5430,8 @@ def _workday_live_jobs(company: str, board: tuple[str, str, str], *, _client=Non
                     except ValueError:
                         pass
                 return replace(revised, start_period=start, deadline=deadline,
-                    family="Sales" if re.search(r"\bbroker(?:ing|s)?\b|\bbroking\b", revised.title, re.I) else revised.family,
+                    family="Asset Management" if blackrock_professional else
+                    "Sales" if re.search(r"\bbroker(?:ing|s)?\b|\bbroking\b", revised.title, re.I) else revised.family,
                     description=_plain_text(description)[:12_000], source=f"Workday career site · {company}")
             if _display_offer_location(location) == "Non précisé":
                 # Require a title city, an explicit workplace statement and a matching country.
@@ -4707,11 +5481,11 @@ def _workday_live_jobs(company: str, board: tuple[str, str, str], *, _client=Non
             return job
 
     selected = dict(sorted(candidates.items(), key=lambda pair: -pair[1].score)[:50])
-    if company in {"Capital Group", "FactSet", "PIMCO", "Murex", "RBC Capital Markets", "S&P Global Market Intelligence", "LSEG", "Mizuho"}:
+    if blackrock_professional or company in {"Invesco", "Fidelity International", "State Street", "Capital Group", "FactSet", "PIMCO", "Murex", "RBC Capital Markets", "S&P Global Market Intelligence", "LSEG", "Mizuho"}:
         selected = dict(candidates)  # Every offer needs a verified live detail.
     selected.update((path, job) for path, job in candidates.items() if _junior_analyst(job.title))
     selected = list(selected.items())
-    with ThreadPoolExecutor(max_workers=1 if company == "BBVA" else 6) as pool:
+    with ThreadPoolExecutor(max_workers=1 if company in {"Invesco", "BBVA", "State Street"} else 6) as pool:
         enriched = dict(zip((path for path, _ in selected), pool.map(enrich, selected)))
     jobs = [verified for path, job in candidates.items() if (verified := enriched.get(path, job)) is not None
             and _eligible_offer(verified)]
@@ -5254,6 +6028,8 @@ def _collect_source(name: str, loader: object, args: tuple, force: bool) -> tupl
             reason = type(exc).__name__
         checked_at = datetime.now(timezone.utc).isoformat()
         retry = _source_retry_metadata(previous_check, checked_at, retry_not_before=_http_retry_not_before(exc))
+        if isinstance(exc, _SourceClosedError):
+            retry["closed_until"] = exc.closed_until
         if cached_jobs:
             check = {"status": "stale", "count": len(cached_jobs), "checked_at": checked_at,
                      "last_success": str((cached or {}).get("updated") or ""), "error": reason,
@@ -5281,15 +6057,63 @@ def _merge_duplicate_publication(preferred: Opportunity, other: Opportunity) -> 
                    published_inferred=publication.published_inferred)
 
 
+def start_elapsed(period: str) -> bool:
+    """True once the advertised start is over: neither this month nor the previous one."""
+    month = start_month(period)
+    if not month:
+        return False
+    # A quarter, a season or a half-year leaves later start dates possible.
+    span = 5 if "semestre" in period else 2 if re.match(r"(?:.*trimestre|été|automne|hiver|printemps)\b", period, re.I) else 0
+    if span:
+        year, number = map(int, month.split("-"))
+        month = f"{year + (number + span - 1) // 12}-{(number + span - 1) % 12 + 1:02d}"
+    previous_month = datetime.now(timezone.utc).date().replace(day=1) - timedelta(days=1)
+    return month < previous_month.isoformat()[:7]
+
+
+def _merge_same_posting(jobs: list[Opportunity]) -> list[Opportunity]:
+    """One employer page is one offer, even when a group and its subsidiary both list it."""
+    kept: dict[tuple[str, str, str, str], Opportunity] = {}
+    for job in jobs:
+        key = (job.url, _canonical_location(job.location), job.kind, start_month(job.start_period))
+        other = kept.get(key)
+        if other is None:
+            kept[key] = job
+            continue
+        # "BNP Paribas Asset Management" says more than "BNP Paribas".
+        preferred, duplicate = (job, other) if len(job.company) > len(other.company) else (other, job)
+        kept[key] = _merge_duplicate_publication(preferred, duplicate)
+    return list(kept.values())
+
+
 def _eligible_offer(job: Opportunity) -> bool:
     """Apply the same role and contract checks to live results and saved snapshots."""
+    if (job.company == "Nomura" and urlparse(job.url).hostname == "careers.nomura.com"
+            and _nomura_professional_kind(job.title, job.description) != job.kind):
+        return False
+    if (job.company == "Invesco"
+            and _invesco_kind(job.title, job.employment or "", job.description) != job.kind):
+        return False
+    if (job.company == "RBC Capital Markets"
+            and _rbc_kind(job.title, job.employment or "", job.description) != job.kind):
+        return False
     try:
         if job.deadline and date.fromisoformat(job.deadline[:10]) < datetime.now(timezone.utc).date():
             return False
     except ValueError:
         pass
     if job.employment is not None:
-        kind = (_tp_icap_kind(job.title, job.employment, job.description) if job.company == "TP ICAP" else
+        kind = (_blackrock_distribution_kind(job.title, job.description)
+                if job.company == "BlackRock" and not _kind(job.title, job.employment) else
+                _invesco_kind(job.title, job.employment, job.description)
+                if job.company == "Invesco" else
+                _state_street_kind(job.title, job.employment, job.description)
+                if job.company == "State Street" else
+                _fidelity_kind(job.title, job.employment, job.description)
+                if job.company == "Fidelity International" else
+                _rbc_kind(job.title, job.employment, job.description)
+                if job.company == "RBC Capital Markets" else
+                _tp_icap_kind(job.title, job.employment, job.description) if job.company == "TP ICAP" else
                 _factset_kind(job.title, job.employment, job.description)
                 if job.company == "FactSet" or job.company in FINANCIAL_DATA_EMPLOYERS else
                 _morgan_stanley_kind(job.title, job.employment, job.description)
@@ -5304,10 +6128,17 @@ def _eligible_offer(job: Opportunity) -> bool:
         return False
     return (not _excluded_employer(job.company)
             and not (job.kind == "Graduate" and _junior_analyst(job.title) and _experienced_junior(job.description))
-            and (_rbc_relevant(job.title, job.description) if job.company == "RBC Capital Markets" else
+            and (bool(_blackrock_distribution_kind(job.title, job.description))
+                 if job.company == "BlackRock" and not _kind(job.title, job.employment or "") else
+                 _invesco_relevant(job.title, job.description) if job.company == "Invesco" else
+                 _state_street_relevant(job.title, job.description) if job.company == "State Street" else
+                 _fidelity_relevant(job.title, job.description) if job.company == "Fidelity International" else
+                 _eurizon_relevant(job.title, job.description) if job.company == "Eurizon Capital" else
+                 _rbc_relevant(job.title, job.description) if job.company == "RBC Capital Markets" else
                  _murex_relevant(job.title, job.description) if job.company == "Murex" else
                  _pimco_relevant(job.title, job.description) if job.company == "PIMCO" else
                  _market_relevant_with_context(job.title, job.description)
+                 or job.company == "HSBC" and (_hsbc_securities_services(job.title, job.description) or _hsbc_dcm(job.title))
                  or (job.company == "FactSet" or job.company in FINANCIAL_DATA_EMPLOYERS)
                  and _factset_client_solutions(job.title))
             and (job.source == "JobTeaser · sitemap" or _plausible_location(job.location)))
@@ -5316,7 +6147,8 @@ def _eligible_offer(job: Opportunity) -> bool:
 def _deduplicate_opportunities(jobs: list[Opportunity]) -> list[Opportunity]:
     # Only usable direct postings may replace a JobTeaser fallback. Otherwise
     # a rejected employer result can suppress the only offer we can display.
-    jobs = [replace(job, location=_clean_job_location(job.location, job.title)) for job in jobs]
+    jobs = [replace(job, location=_clean_job_location(job.location, job.title),
+                    start_period=_recovered_start_period(job)) for job in jobs]
     jobs = [job for job in jobs if _eligible_offer(job)]
     grouped: dict[tuple[str, str, str, str, str], list[Opportunity]] = {}
     for job in _without_jobteaser_duplicates(jobs):
@@ -5325,11 +6157,17 @@ def _deduplicate_opportunities(jobs: list[Opportunity]) -> list[Opportunity]:
         # These employers publish distinct requisitions with identical titles/cohorts.
         # A repeated requisition may collapse; different employer IDs must survive.
         requisition = (re.search(r"_(R\d+)(?:-\d+)?$", urlparse(job.url).path)
-                       if _canonical_company(job.company) == "factset" else None)
+                       if _canonical_company(job.company) in {"factset", "blackrock"} else None)
         if _canonical_company(job.company) == "murex":
             requisition = re.search(r"_(JR\d+)(?:-\d+)?$", urlparse(job.url).path)
-        if _canonical_company(job.company) == "rbccapitalmarkets":
+        if _canonical_company(job.company) == "fidelityinternational":
+            requisition = re.search(r"_(J\d+)(?:-\d+)?$", urlparse(job.url).path)
+        if _canonical_company(job.company) in {"rbccapitalmarkets", "statestreet"}:
             requisition = re.search(r"_(R-\d+)(?:-\d+)?$", urlparse(job.url).path)
+        if _canonical_company(job.company) == "eurizoncapital":
+            requisition = re.fullmatch(r"/job/[^/]+/([1-9][0-9]*)/?", urlparse(job.url).path)
+        if _canonical_company(job.company) == "nomura" and urlparse(job.url).hostname == "careers.nomura.com":
+            requisition = re.fullmatch(r"/Nomura/job/[^/]+/([1-9][0-9]*)/?", urlparse(job.url).path)
         greenhouse_board = {"drw": "drweng", "fiverings": "fiveringsllc",
                             "jumptrading": "jumptrading"}.get(_canonical_company(job.company))
         if greenhouse_board:
@@ -5364,7 +6202,7 @@ def _deduplicate_opportunities(jobs: list[Opportunity]) -> list[Opportunity]:
             unique[month] = (_merge_duplicate_publication(preferred, other)
                              if other is not None else preferred)
         deduplicated.extend(unique.values())
-    return sorted(deduplicated, key=_opportunity_sort_key)
+    return sorted(_merge_same_posting(deduplicated), key=_opportunity_sort_key)
 
 
 def _date_detected_offer(job: Opportunity, previous: Opportunity | None, today: date) -> Opportunity:
@@ -6176,7 +7014,7 @@ def render_opportunities(jobs: list[Opportunity], errors: list[str], updated: da
             f'<span class="job-fact kind">{html.escape(job.kind)}</span>'
             '<span class="job-card-open" aria-hidden="true">↗</span>'
             '</span>'
-            f'<strong class="job-title" title="{html.escape(job.title, quote=True)}">{html.escape(_display_offer_title(job.title, job.location))}</strong>'
+             f'<strong class="job-title">{html.escape(_display_offer_title(job.title, job.location))}</strong>'
             '<span class="job-key-facts">'
             f'<span><small>Lieu</small><span class="job-location">{html.escape(_display_offer_location(job.location))}</span></span>'
             f'<span><small>Début</small><span>{html.escape(_display_offer_date(job.start_period))}</span></span>'

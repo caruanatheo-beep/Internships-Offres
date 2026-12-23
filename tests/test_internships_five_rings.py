@@ -70,7 +70,8 @@ def test_publication_location_and_graduation_are_not_a_start_date(serve):
     assert (job.title, job.company, job.location, job.kind) == (TITLE, COMPANY, 'New York', 'Stage')
     assert job.family == 'Trading / Structuring' and jobs._eligible_offer(job)
     assert job.published == '2026-07-14' and not job.published_inferred
-    assert job.start_period == job.deadline == ''
+    # The season in the title, not the 2028 graduation or the publication date.
+    assert job.start_period == 'Été 2027' and job.deadline == ''
     assert '2028' in job.description and '<p>' not in job.description
     get.assert_called_once_with(f'https://boards-api.greenhouse.io/v1/boards/{SLUG}/jobs',
                                 params={'content': 'true'}, timeout=(8, 20))

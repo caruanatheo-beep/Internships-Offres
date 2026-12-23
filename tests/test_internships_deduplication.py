@@ -313,3 +313,14 @@ class DeduplicationTests(unittest.TestCase):
             self.assertEqual(internships._cache[1], [self.offer])
             self.assertEqual(writer.call_count, 2)
             writer.assert_called_with(now, [self.offer], [])
+
+    def test_group_and_subsidiary_listing_the_same_page_show_one_offer(self):
+        group = replace(self.offer, company="BNP Paribas", url="https://group.bnpparibas/emploi-carriere/offre-emploi/sales-team-intern")
+        subsidiary = replace(group, company="BNP Paribas Asset Management")
+        for order in permutations([group, subsidiary]):
+            jobs = _deduplicate_opportunities(list(order))
+            self.assertEqual([job.company for job in jobs], ["BNP Paribas Asset Management"])
+
+    def test_same_page_keeps_distinct_locations(self):
+        other_city = replace(self.offer, location="Londres · Royaume-Uni", company=self.offer.company + " UK")
+        self.assertEqual(len(_deduplicate_opportunities([self.offer, other_city])), 2)

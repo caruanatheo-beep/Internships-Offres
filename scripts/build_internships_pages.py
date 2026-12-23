@@ -8,7 +8,7 @@ import os
 import re
 import shutil
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -19,6 +19,11 @@ sys.path.insert(0, str(ROOT))
 from internships_project import internships as jobs
 from internships_project.public_safety import assert_public, public_job_url, validate_snapshot
 from internships_project.source_catalog import public_source_catalog, validate_source_catalog
+
+
+def announced_closure(check: dict, today: date) -> bool:
+    """An employer that closes its careers site until a stated date is not a fault."""
+    return str(check.get("closed_until") or "") >= today.isoformat()
 
 
 def record_source_failures(checks: dict, now: datetime, path: Path) -> list[str]:
@@ -32,7 +37,7 @@ def record_source_failures(checks: dict, now: datetime, path: Path) -> list[str]
     except (OSError, ValueError, TypeError, AttributeError):
         previous = {}
     failing = {name: previous.get(name, now) for name, check in checks.items()
-               if check.get("status") in {"error", "stale"}}
+               if check.get("status") in {"error", "stale"} and not announced_closure(check, now.date())}
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({name: since.isoformat() for name, since in failing.items()},
                                sort_keys=True), encoding="utf-8")
@@ -50,7 +55,9 @@ def record_source_flapping(checks: dict, path: Path, *, window: int = 6, thresho
         previous = {str(name): [bool(failed) for failed in runs] for name, runs in previous.items()}
     except (OSError, ValueError, TypeError, AttributeError):
         previous = {}
-    history = {name: (previous.get(name, []) + [check.get("status") in {"error", "stale"}])[-window:]
+    today = datetime.now(timezone.utc).date()
+    history = {name: (previous.get(name, []) + [check.get("status") in {"error", "stale"}
+                                                and not announced_closure(check, today)])[-window:]
                for name, check in checks.items()}
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(history, sort_keys=True), encoding="utf-8")
@@ -105,6 +112,8 @@ def build_site(output: Path, *, collect: bool = False, force: bool = False) -> i
             logos[icon] = logo
         return icon
     for job in jobs.matching_opportunities(offers):
+        if jobs.start_elapsed(job.start_period):
+            continue  # The advertised contract already began; the employer left the page online.
         # No description, profile, tracking, raw error, token or account data.
         place = jobs._display_offer_place(job.location, job.title)
         records.append({
@@ -113,7 +122,7 @@ def build_site(output: Path, *, collect: bool = False, force: bool = False) -> i
             "location": place, "location_source": job.location or "Non précisé", "kind": job.kind,
             "url": public_job_url(job.url), "published": job.published,
             "date_label": ("Détectée le " if job.published_inferred else "Publiée le ") + jobs._display_offer_date(job.published),
-            "start": jobs._display_offer_date(job.start_period), "start_month": jobs.start_month(job.start_period) or "",
+            "start": jobs.start_label(job), "start_month": jobs.start_month(job.start_period) or "",
             "family": job.family, "logo": company_logo(job.company),
             "categories": [category for category in categories if jobs.matching_opportunities([job], category)],
         })

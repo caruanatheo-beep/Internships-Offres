@@ -70,7 +70,7 @@ def test_registered_once_as_asset_manager_with_publication_date_and_official_log
     source, = [source for source in public_source_catalog() if source["name"] == COMPANY]
     assert source["category"] == "Gestion d’actifs"
     assert source["added_on"] == "2026-11-16"
-    assert source["url"] == CONFIG[0] and len(source["feeds"]) == 1
+    assert source["url"] == CONFIG[0] and len(source["feeds"]) == 2
     assert SOURCE_COVERAGE[COMPANY].status == "connected"
     with Image.open(jobs.COMPANY_LOGO_DIR / "careers.fidelityinternational.com.png") as logo:
         assert logo.format == "PNG" and 0 < logo.width <= 96 and 0 < logo.height <= 96

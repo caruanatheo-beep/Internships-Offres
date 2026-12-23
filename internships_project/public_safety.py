@@ -47,6 +47,12 @@ def public_job_url(value: str) -> str:
     return value
 
 
+def company_logo_path(name: str) -> bool:
+    if name.startswith("Internships/"):
+        name = name[len("Internships/"):]
+    return bool(re.fullmatch(r'internships_project/assets/company_logos/[a-z0-9]+(?:[.-][a-z0-9]+)*\.png',name))
+
+
 def validate_snapshot(data: dict) -> None:
     if set(data) != {"updated", "generated", "sources", "offers"}:
         raise ValueError("Publication refused: unexpected snapshot fields")

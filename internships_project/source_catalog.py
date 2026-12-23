@@ -7,6 +7,12 @@ from .public_safety import public_job_url
 
 
 GROUPS = {
+    'HSBC Continental Europe': 'HSBC',
+    'HSBC · international': 'HSBC',
+    'Nomura · professionnels': 'Nomura',
+    'BlackRock · professionnels': 'BlackRock',
+    'RBC Capital Markets · professionnels': 'RBC Capital Markets',
+    'Fidelity International · professionnels': 'Fidelity International',
     'Tullett Prebon':'TP ICAP', 'ICAP':'TP ICAP', 'Liquidnet':'TP ICAP', 'Louis Capital Markets':'TP ICAP',
     'Société Générale Careers':'Société Générale',
     'Amundi · portail groupe':'Amundi',
@@ -38,6 +44,8 @@ EXTRA_URLS = {
     'AXA':"https://recrutement.axa.fr/recherche-d%27offres",
 }
 ASSET_MANAGERS = {
+    'Invesco',
+    'Eurizon Capital',
     'La Banque Postale AM',
     'BlackRock', 'Ostrum AM', 'Mirova', 'CPR AM', 'Edmond de Rothschild AM',
     'PIMCO',
@@ -56,6 +64,13 @@ CLIENT_SOLUTIONS = {'Bloomberg', 'FactSet', 'Murex', 'S&P Global Market Intellig
 # First live addition, not the collection date. Record new sources here;
 # leave the older baseline undated rather than inventing historical dates.
 SOURCE_ADDED_ON = {
+    'HSBC': '',  # Existing employer; no first live addition date verified.
+    'Invesco': '',  # The controller sets this after verified live publication.
+    'Eurizon Capital': '',  # Set by the controller after verified live publication.
+    # The controller sets the first live date after verified publication.
+    'State Street': '',
+    'SMBC APAC': '',
+    'SMBC EMEA': '2026-11-18',
     'La Banque Postale AM':'2026-11-17',
     'S&P Global Market Intelligence': '2026-11-17',
     'LSEG': '2026-11-17',

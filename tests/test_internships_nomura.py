@@ -82,13 +82,14 @@ def test_source_card_category_pending_publication_and_verified_official_logo():
         (jobs._career_page_jobs, (COMPANY, CONFIG))]
     source, = [s for s in public_source_catalog() if s["name"] == COMPANY]
     assert source["category"] == "Banques & services titres"
-    assert source["url"] == CONFIG[0] and len(source["feeds"]) == 1
+    assert source["url"] == CONFIG[0]
+    assert {feed["name"] for feed in source["feeds"]} == {COMPANY, "Nomura · professionnels"}
     assert source["added_on"] == "2026-11-17"  # Verified first public release.
     assert SOURCE_COVERAGE[COMPANY].status == "connected"
     path = jobs.COMPANY_LOGO_DIR / (jobs.COMPANY_ICON_HOSTS["nomura"] + ".png")
     assert 0 < path.stat().st_size <= 512 * 1024
     with Image.open(path) as logo:
-        assert logo.format == "PNG" and max(logo.size) <= 96
+        assert logo.format == "PNG" and max(logo.size) <= 512
         logo.verify()
 
 

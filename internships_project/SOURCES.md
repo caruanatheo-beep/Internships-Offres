@@ -1,5 +1,135 @@
 # Sources d'offres : état au 26 octobre 2026
 
+## Invesco — ajout local du 23 novembre 2026
+
+Le connecteur Workday existant couvre désormais la distribution institutionnelle
+d'Invesco, absente du catalogue public consulté. Un stage Global Liquidity à New
+York, de neuf semaines à partir de juin 2027, a été collecté et vérifié ouvert.
+La fiche Sources et le logo officiel sont inclus ; la date d'ajout reste vide
+jusqu'à la publication vérifiée par le contrôleur. Voir
+[l'audit, les comparaisons et les limites](SOURCES_INVESCO.md).
+
+## BlackRock hors campus — extension locale du 22 novembre 2026
+
+Le catalogue professionnel mondial BlackRock complète le portail campus avec
+le connecteur Workday existant. Une offre junior de distribution wholesale à
+Budapest est vérifiée ouverte et classée en gestion d’actifs, séparément du
+Sales de marché. La fiche Sources regroupe les deux flux et conserve sa date
+publique du 17 novembre ; la publication de cette extension attend la vérification
+du contrôleur. Voir [l’audit, les preuves et les tests](SOURCES_BLACKROCK_PROFESSIONAL.md).
+
+## Fidelity International hors campus — extension locale du 20 novembre 2026
+
+Le connecteur Workday existant couvre maintenant le catalogue professionnel
+mondial de Fidelity, distinct du portail campus Tal.net. Une offre junior de
+relation clients institutionnels au Luxembourg est vérifiée ouverte ; elle
+reste classée en relation clients, séparément du Sales de marché. La fiche
+Sources regroupe les deux flux et réutilise le logo officiel existant. Sa date
+historique du 16 novembre reste inchangée : cette extension locale attend la
+publication vérifiée par le contrôleur. Voir
+[les preuves, les comparaisons et les limites](SOURCES_FIDELITY_PROFESSIONAL.md).
+
+## Reprise du 20 novembre 2026 — aucun ajout forcé
+
+Mizuho EMEA, Mizuho APAC et Clearstream ont été examinés sans nouvelle offre
+débutante vérifiée. Les pauses du catalogue et des recommandations publiques
+ont été conservées. Voir [les preuves, limites et tests ciblés](SOURCES_AUDIT_2026_11_20.md).
+
+## SMBC Asie-Pacifique — extension locale du 18 novembre 2026
+
+Le portail régional APAC, absent des collecteurs Amériques et EMEA, est pris
+en charge avec le connecteur SMBC existant : stage Treasury à Hanoï, soutien
+aux Customer Dealers FX, lieu et dates employeur vérifiés. La fiche Sources
+réutilise le logo officiel du groupe ; sa date d'ajout attend la publication
+vérifiée par le contrôleur. Voir [l'audit et les limites](SOURCES_SMBC_APAC.md).
+
+## Ostrum AM — couverture réparée le 18 novembre 2026
+
+Le catalogue public consulté le 18 novembre à 17:23 UTC contient 98 sources et
+533 offres, dont 14 Bloomberg et quatre Nomura, sans URL exactement dupliquée.
+Ostrum a déjà une fiche dédiée mais aucune offre publiée : le filtre sur le
+titre écartait son stage « Investment Specialist », pourtant pertinent pour la
+distribution de stratégies de gestion. Cette réparation réutilise sa collecte
+BPCE, sa fiche Gestion d'actifs, son logo PNG officiel déjà présent et sa date
+d'ajout publiée du **17 novembre**, sans créer une deuxième source ni modifier
+la date pour la faire apparaître comme nouvelle.
+
+Comparaison des lacunes examinées, avant toute découverte hors liste :
+
+- **Ostrum AM, retenu** : le flux public BPCE filtré sur `organization=Ostrum`
+  contient quatre postes, dont un stage de six mois Investment Specialist à
+  Paris à partir de janvier 2027. La mission confirme la promotion des
+  expertises de gestion auprès des commerciaux et de leurs clients. La fiche
+  publique employeur Oracle **22557** confirme cette mission et sa publication
+  au **9 novembre 2026** ; le flux mentionne l'anglais courant, sans précision
+  de visa. Collecte réelle validée : **une offre**, sans doublon, **2,611 s**.
+  Aucun autre poste n'est ajouté par repli vers les risques ou l'informatique.
+- **Mizuho EMEA, différé** : seul le flux Amériques est enregistré localement.
+  Le portail global officiel mène à EMEA SuccessFactors ; recherche sans filtre,
+  pages `startrow=0` et `25`, **34 postes**. La page officielle distincte des
+  stages indique explicitement que les candidatures 2027 sont closes. Aucune
+  nouvelle offre éligible et ouverte n'a été établie dans cet audit limité ;
+  cela ne prouve pas une absence de postes dans les autres régions.
+- **Nomura, déjà couvert** : quatre stages Global Markets publiés à Paris et
+  Francfort, dont Rates Sales et Structured Solution Sales. Le portail global
+  est accessible ; aucune lacune plus probante n'a justifié un second flux.
+
+Connecteurs inventoriés : Greenhouse, Lever, Ashby (registre vide), Workday,
+SmartRecruiters, Oracle Candidate Experience et CAREER_LISTINGS. Leurs tests
+existants couvrent notamment les catalogues recommandés, les pages Workday,
+les sources françaises et les sources Oracle officielles. La réparation reste
+une extension du connecteur BPCE existant, avec une vérification publique Oracle
+pour ce métier nouvellement couvert. L'export BPCE est un tableau complet sans
+pagination : les enveloppes de résultats possiblement tronquées sont refusées,
+et la collecte n'applique aucune limite aux premières lignes.
+
+Liens publics vérifiés :
+
+- [Catalogue Sources publié](https://caruanatheo-beep.github.io/Internships-Offres/sources.json)
+  et [offres publiées](https://caruanatheo-beep.github.io/Internships-Offres/offers.json).
+- [Flux officiel BPCE](https://bpce.opendatasoft.com/api/explore/v2.1/catalog/datasets/groupe-bpce-offres-emploi/exports/json?where=search%28organization%2C%22Ostrum%22%29).
+- [Offre BPCE](https://recrutement.bpce.fr/job/stage-6-mois-investment-specialist-f-h)
+  (HTML limité à une coque JavaScript ; aucun repli HTML annoncé).
+- [Fiche employeur Oracle](https://ekez.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/fr/sites/CX/job/22557/),
+  et son API publique `recruitingCEJobRequisitionDetails`, avec
+  `finder=ById;Id=22557,siteNumber=CX`. Aucun formulaire de candidature ouvert.
+- [Mizuho global](https://www.mizuhogroup.com/careers),
+  [EMEA sans filtre](https://careers.mizuhoemea.com/search/?q=&sortColumn=referencedate&sortDirection=desc),
+  [deuxième page](https://careers.mizuhoemea.com/search/?q=&startrow=25),
+  [programme stages et rôles](https://www.mizuhogroup.com/emea/careers/internship-programme/internship-roles).
+- [Nomura global](https://www.nomura.com/careers/).
+
+Limites : la date de modification BPCE n'est jamais une date de publication.
+L'échéance inconnue reste vide ; une échéance employeur passée retire l'offre.
+Une fiche absente ou retirée ne produit aucune offre ; une fiche invalide ou
+inaccessible signale une collecte partielle. Les refus 403/429 stoppent les
+requêtes et le délai Retry-After est transmis au mécanisme existant. Le catalogue
+Oracle global CX, essayé sans filtre puis avec le mot-clé Investment Specialist,
+ne restitue pas ce poste (24 lignes sans filtre, zéro avec ce mot-clé) : il
+n'est donc pas utilisé comme repli ni comme preuve d'absence. Les recommandations
+publiques restent sous la pause serveur après le refus 403 précédent, sans
+nouvelle requête ni archivage. Les autres pauses serveur sont conservées.
+Cette réparation locale attend la publication et sa vérification par le contrôleur.
+
+Validation : `scripts/city_test.py` exécuté avec l'interpréteur absolu imposé ;
+185 tests réussis et 50 sous-cas réussis dans les suites Ostrum, dates BPCE,
+sources recommandées, catalogue, dédoublonnage et pertinence métier ; le contrôle
+réseau facultatif est ignoré dans cette passe puis exécuté séparément avec
+succès (une offre réelle). Sept tests BPCE/métiers supplémentaires passent.
+Le test existant `test_readable_card_keeps_unknown_dates_and_escapes_content`
+échoue, y compris seul, sur son attendu d'affichage du lieu ; le rendu n'est pas
+modifié par cette réparation. La suite générale `test_internships.py` a été
+interrompue pendant un test de collecte ; seuls les sept cas ciblés ci-dessus
+sont annoncés comme validés dans cette suite.
+
+## Eurizon Capital — collecte vérifiée le 19 novembre 2026
+
+Le connecteur SuccessFactors existant couvre désormais la distribution en
+gestion d’actifs d’Eurizon, absente du filtre Intesa IMI CIB. Un stage à Milan
+en soutien aux équipes Sales internationales est vérifié ouvert. La fiche
+Sources et le logo officiel sont prêts ; la date d’ajout sera renseignée après
+publication publique vérifiée. Voir [les preuves et limites](SOURCES_EURIZON.md).
+
 ## RBC Capital Markets — collecte vérifiée le 16 novembre 2026
 
 L'extension Workday collecte deux stages à New York : Global Markets Sales &
@@ -323,6 +453,81 @@ manuelle reste possible si un nouveau flux public apparaît.
 | TSAF OTC | Site du groupe et contacts, sans flux public distinct identifié | https://www.tsaf-paris.com/ |
 | Aurel BGC | HTTP 403 sur les pages officielles Aurel/BGC ; ancien domaine de recrutement inaccessible ; aucun contournement tenté | https://www.aurel-bgc.com/ |
 | Citadel Securities | Stages pertinents visibles publiquement, mais lecture automatisée refusée par HTTP 403 et aucun flux public réutilisable vérifié | https://www.citadelsecurities.com/careers/open-opportunities/ |
+
+## Extension HSBC internationale — 24 novembre 2026
+
+Trois lacunes comparées : Euroclear sans collecteur, Goldman Sachs limité au
+campus, HSBC limité aux stages à Paris. Bloomberg possède déjà son collecteur
+et ses tests ; les employeurs des recommandations prioritaires sont connectés,
+partagés ou sous pause explicite. Les pauses sur le catalogue publié et les
+recommandations interdisent ici un nouveau GET : les anciens audits documentés
+dans les tests et l'inventaire local ne constituent pas une comparaison publique
+actualisée. Aucune recommandation n'a été archivée.
+
+Euroclear : GET https://www.euroclear.com/careers/en.html → HTTP 403 ; arrêt sans
+contournement, sans conclure à une absence de postes. Goldman Sachs :
+https://www.goldmansachs.com/careers/students/programs → HTTP 200, lien officiel
+https://higher.gs.com/ → HTTP 200 mais coquille JavaScript sans catalogue
+vérifié dans le HTML. Piste différée, aucun refus fondé sur une absence supposée
+d'offres. Aucun nouveau collecteur spécifique n'a été introduit pour ces pistes.
+
+HSBC retenu : portail mondial sans filtre géographique, de contrat ou de langue,
+https://apply.careers.hsbc.com/search/?q=&sortColumn=referencedate&sortDirection=desc
+→ HTTP 200, 1 559 postes, 63 pages de 25, offsets `startrow=0,25,…,1550`.
+Les recherches Sales, Markets, Graduate, Intern, Junior, Client Service,
+Securities Services et Treasury ont également été examinées. Les mots-clés du
+portail recherchent dans les descriptions et ne prouvent donc pas la pertinence
+du métier à eux seuls. Le flux ajouté parcourt le catalogue mondial complet,
+y compris les liens `/emergingtalent/job/`, avec le connecteur HTML existant.
+Pas d'API publique documentée ni de repli navigateur utilisé pour cette source.
+
+Offres ouvertes vérifiées sur leurs fiches employeur, avec liens Apply de même
+référence (aucune candidature envoyée) :
+
+- https://apply.careers.hsbc.com/job/Frankfurt-am-Main-Investment-Banking-Intern-Debt-Capital-Markets-%28mfd%29-Hess-60329/1377459957/
+  Stage DCM à Francfort, publication 13 novembre, début avril 2027, au moins
+  trois mois, allemand et anglais explicites. Le libellé Investment Banking
+  n'exclut pas ce poste DCM expressément demandé.
+- Référence 1377458157 : autre stage DCM à Düsseldorf, conservé séparément.
+- https://apply.careers.hsbc.com/emergingtalent/job/Central-Transaction-Banking-Securities-Services-Graduate-Hong/1371075957/
+  Graduate à Hong Kong, publication 30 octobre, expiration 4 décembre 2026,
+  disponibilité juillet 2027, anglais, sponsoring de visa envisageable.
+  Relation clients institutionnels et développement de produits vérifiés dans
+  la description ; famille Client Service / Financial Solutions, distincte du
+  Sales de marché. Aucun élargissement aux opérations génériques.
+
+Contrôles : nombre de références par page, pagination répétée, taille de page,
+identité et titre de la fiche, description et lieu obligatoires, candidature
+ouverte, dates et expiration, refus 403/429 sans répétition, échec partiel avec
+offres vérifiées conservées. Retail, Clients Corporates, développement et postes
+seniors exclus. Les langues, visas et durées restent dans la description sans
+être transformés en filtres de nationalité. Les dates de diplôme ne deviennent
+pas des dates de début. Les offres communes au flux parisien sont dédoublonnées
+sous une identité HSBC unique ; les références distinctes sont préservées.
+
+Une fiche Sources HSBC regroupe les deux flux, avec catégorie Banques & services
+titres et liens employeur. Le PNG officiel existant `www.hsbc.com.png` est
+réutilisé et vérifié par Pillow, sous la limite de 512 Ko. La date de première
+publication reste vide pour cet employeur déjà présent : le contrôleur doit
+confirmer la publication et sa date, sans annoncer ici une source en ligne.
+Le journal `.sacha-source-attempts.json` sert uniquement à la reprise locale.
+
+Validation du 24/11/2026 : collecte complète publique réussie, 39 tests en
+385,97 s, dont 7 offres vérifiées. Ce passage a révélé un stage
+Business Management Macro-Trading / COO Office hors du périmètre demandé.
+L'exclusion a ensuite été ajoutée aux listes et aux fiches, avec régression
+locale et nouvelle lecture publique de cette fiche (rejetée) et du stage DCM
+Francfort (conservé). Ce dernier contrôle réussit : 42 tests, 1 test complet
+optionnel ignoré, 2,20 s. Les 63 pages n'ont pas été reparcourues après cette
+restriction. La collecte mondiale peut être lente ; aucun repli non testé
+n'est présenté comme opérationnel. Vérification commune préalable : 259 tests
+réussis, 6 ignorés et 50 sous-tests sur les connecteurs réutilisés, le catalogue,
+les logos et les doublons.
+
+Validation finale après exclusion COO : 263 tests réussis, 6 ignorés et
+50 sous-tests en 8,93 s, avec `INTERNSHIPS_HSBC_DETAIL_LIVE=1` ; inclut les deux
+fiches publiques contrôlées et les régressions Nomura, SMBC, Eurizon, doublons,
+catalogue et logos. Seuls les tests publics complets optionnels restent ignorés.
 
 ## Wells Fargo — 14 décembre 2026
 
