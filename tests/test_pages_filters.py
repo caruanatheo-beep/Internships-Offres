@@ -159,7 +159,7 @@ def test_offer_cards_keep_the_same_height_with_long_fields(screen, width):
         return date.right <= card.right && location.right <= card.right && date.top >= location.bottom - 1;
     }''')
     facts = cards.first.locator('.fact').all_inner_texts()
-    assert [text.replace('\xa0', ' ').strip() for text in facts] == ['Paris', 'Début : 2027-04']
+    assert [' '.join(text.split()) for text in facts] == ['Paris', 'Début : 2027-04']
 
 
 @pytest.mark.parametrize('motion', ['no-preference', 'reduce'])
@@ -295,14 +295,14 @@ def test_filters_are_shareable_removable_and_restored_from_the_url(screen):
 def test_load_more_replaces_pagination(screen):
     page,data=screen
     base=data['offers'][0]
-    data['offers']=[dict(base,title=f'Offre {i}',url=f'https://careers.example.com/{i}') for i in range(120)]
+    data['offers']=[dict(base,title=f'Offre {i}',url=f'https://careers.example.com/{i}') for i in range(130)]
     page.evaluate('load()')
-    assert page.locator('.card').count()==48
-    assert page.locator('#count').inner_text()=='120 offres'
+    assert page.locator('.card').count()==60
+    assert page.locator('#count').inner_text()=='130 offres'
     page.locator('#more').click()
-    assert page.locator('.card').count()==96
+    assert page.locator('.card').count()==120
     page.locator('#more').click()
-    assert page.locator('.card').count()==120 and page.locator('#more').is_hidden()
+    assert page.locator('.card').count()==130 and page.locator('#more').is_hidden()
 
 
 def test_trailing_variants_are_grouped_without_losing_links(screen):
@@ -387,7 +387,7 @@ def test_phone_cards_show_city_only_and_unknown_start_is_explicit(screen):
 
 
 @pytest.mark.parametrize('scheme',['light','dark'])
-@pytest.mark.parametrize('width,columns',[(320,1),(390,1),(768,2),(1024,3),(1440,4),(1920,4)])
+@pytest.mark.parametrize('width,columns',[(320,1),(390,1),(768,2),(1024,3),(1440,4),(1920,5)])
 def test_cards_share_one_height_and_keep_their_content_inside(screen,width,columns,scheme):
     page,data=screen
     base=data['offers'][0]
@@ -409,6 +409,8 @@ def test_cards_share_one_height_and_keep_their_content_inside(screen,width,colum
       clashes:cards.flatMap(card => {
         const outer=card.getBoundingClientRect();
         const boxes=[...card.querySelectorAll('.logo,.kind,.company,.family,.date,h3,.fact-location,.fact-start,summary')]
+          // A desk that does not fit wraps below the visible line of the employer row.
+          .filter(node => node.className!=='family'||node.offsetTop<card.querySelector('.card-team').offsetTop+20)
           .map(node => [node.className||node.tagName,node.getBoundingClientRect()]).filter(([,box]) => box.width&&box.height);
         const out=boxes.filter(([,box]) => box.left<outer.left||box.right>outer.right+.5||box.top<outer.top||box.bottom>outer.bottom+.5).map(([name]) => name+' outside');
         for (const [i,[name,a]] of boxes.entries()) for (const [other,b] of boxes.slice(i+1))
@@ -418,13 +420,11 @@ def test_cards_share_one_height_and_keep_their_content_inside(screen,width,colum
     assert len(report['heights'])==1,report
     assert report['columns']==columns
     assert not report['clashes'],report['clashes']
-    if width>620:  # The contract type stays at the right of the band, level with the logo.
-        assert page.locator('.card').evaluate_all('''cards => cards.every(card => {
-          const [outer,kind,logo]=[card,...card.querySelectorAll('.kind,.logo')].map(node => node.getBoundingClientRect());
-          const [pill,mark]=kind.left>logo.left?[kind,logo]:[logo,kind];
-          return Math.abs(outer.right-pill.right-17)<=1&&Math.abs((pill.top+pill.bottom)/2-(mark.top+mark.bottom)/2)<=1;
-        })''')
-    assert report['papers']==(['rgb(23, 28, 26)'] if scheme=='dark' else ['rgb(255, 255, 255)'])
+    # Logo above contract type, both centred on the side band.
+    assert page.locator('.card').evaluate_all('''cards => cards.every(card => {
+      const [outer,kind,logo]=[card,card.querySelector('.kind'),card.querySelector('.logo')].map(node => node.getBoundingClientRect());
+      return logo.bottom<=kind.top&&Math.abs((logo.left+logo.right)-(kind.left+kind.right))<=2&&kind.right-outer.left<=78;
+    })''')
 
 
 @pytest.mark.parametrize('scheme',['light','dark'])

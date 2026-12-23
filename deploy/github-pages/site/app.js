@@ -43,7 +43,7 @@ let resultsAnimation;
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const touchScreen = matchMedia("(pointer: coarse)").matches;
 const sheetLayout = matchMedia("(max-width: 760px)");
-const size = 48; // Fills the last row with two, three or four columns.
+const size = 60; // Fills the last row with two to five columns.
 const filterViews = new Map();
 let openFilter = null;
 const initialQuery = new URLSearchParams(location.search);
