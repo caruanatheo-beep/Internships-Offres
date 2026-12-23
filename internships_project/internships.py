@@ -494,6 +494,7 @@ COMPANY_ICON_HOSTS = {
     "creditmutuelcic": "www.creditmutuel.fr",
     "cic": "www.cic.fr",
     "creditmutuelarkea": "www.arkea.com",
+    "arkeabanqueentreprisesetinstitutionnels": "www.arkea.com",
     "marex": "www.marex.com",
     "keplercheuvreux": "www.keplercheuvreux.com",
     "deutschebank": "www.db.com",
