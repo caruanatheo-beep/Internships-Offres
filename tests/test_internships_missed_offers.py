@@ -105,3 +105,9 @@ def test_maintenance_page_is_named_as_such(monkeypatch, company):
         raise_for_status=lambda: None, text=page, content=page.encode(), status_code=200, headers={}))
     with pytest.raises(ValueError, match="en maintenance"):
         m._career_page_jobs(company, m.CAREER_LISTINGS[company])
+
+
+def test_every_jobteaser_employer_has_a_bundled_logo():
+    missing = [name for name in dict.fromkeys(m.JOBTEASER_EMPLOYERS.values())
+               if not (m.COMPANY_LOGO_DIR / f"{m.COMPANY_ICON_HOSTS.get(m._canonical_company(name))}.png").is_file()]
+    assert not missing
