@@ -59,8 +59,8 @@ h2{margin:0;font-size:15px;line-height:1.4}
   background:var(--paper);border:1px solid #dfe6e2;border-radius:14px;
   transition:border-color .15s,box-shadow .15s,transform .15s ease-out;
 }
-.card::before{content:"";grid-area:1/1/5/2;margin:-11px 0;border-radius:13px 0 0 13px;background:#e6ebe8;background:oklch(from var(--company) calc(.74 + l*.16) clamp(.03,c*.62,.12) h);transition:background-color .2s}
-.card:hover::before{background:oklch(from var(--company) calc(.62 + l*.16) clamp(.04,c*.85,.17) h)}
+.card::before{content:"";grid-area:1/1/5/2;margin:-11px 0;border-radius:13px 0 0 13px;background:#e6ebe8;background:oklch(from var(--company) calc(.78 + l*.13) clamp(.022,c*.42,.08) h);transition:background-color .2s}
+.card:hover::before{background:oklch(from var(--company) calc(.68 + l*.15) clamp(.035,c*.62,.12) h)}
 .card:hover{border-color:#88aea3;box-shadow:0 10px 24px #25392d1f}
 .card h3{transition:color .15s}
 .card:hover h3{color:#165d4e}
@@ -296,10 +296,10 @@ footer{padding:18px 0 8px;border-top:1px solid var(--line);color:var(--muted);fo
   .sort-options button{color:#b8c6be}
   .sort-options button:hover{background:#0d1a15;color:#f3faf6}
 
-  .card{--company:#5f7a6d;--paper:#070b09;border-color:#2f7d60}
+  .card{--company:#5f7a6d;--paper:#070b09;border-color:#2a6650}
   /* Lifted so that navy or black brands stay visible on black. */
-  .card::before{background:#4c6358;background:oklch(from var(--company) calc(.3 + l*.4) clamp(.03,c,.2) h)}
-  .card:hover::before{background:oklch(from var(--company) calc(.42 + l*.4) clamp(.04,c*1.15,.23) h)}
+  .card::before{background:#4c6358;background:oklch(from var(--company) calc(.29 + l*.32) clamp(.025,c*.62,.12) h)}
+  .card:hover::before{background:oklch(from var(--company) calc(.39 + l*.34) clamp(.035,c*.8,.16) h)}
   .card:hover{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
   .card:hover h3{color:var(--accent)}
   .card .logo,.source-link .logo{background:#f4f6f5}
@@ -318,8 +318,8 @@ footer{padding:18px 0 8px;border-top:1px solid var(--line);color:var(--muted);fo
   .secondary-action{background:#0a110e;color:#8ff0cb}
   .secondary-action:hover{background:#0f3d2c}
   .source-categories button:hover{background:#0d1a15}
-  .source-categories button[aria-pressed="true"]{background:#0f3d2c;border-color:#2f7d60;color:var(--accent)}
-  .source-card.is-new-source{background:#0a1b14;border-color:#2f7d60}
+  .source-categories button[aria-pressed="true"]{background:#0f3d2c;border-color:#2a6650;color:var(--accent)}
+  .source-card.is-new-source{background:#0a1b14;border-color:#2a6650}
   .source-arrow,.source-feeds a::after,.card-variants a::after{color:#8aa799}
   .primary-action,#suggest-source{background:#1f6f5c;border-color:#1f6f5c;color:#fff}
   .primary-action:hover{background:#23806a}
@@ -350,7 +350,7 @@ footer{padding:18px 0 8px;border-top:1px solid var(--line);color:var(--muted);fo
    The filter panels are dark in both themes. */
 :root{--bar:#fff;--bar-line:#d5ded9;--ink:#1d2a24;--soft:#e4efea;--menu:#14211c;--veil:#0b1512a6}
 @media(prefers-color-scheme:dark){
-  :root{--bar:#0a110e;--bar-line:#2f7d60;--ink:#f3faf6;--soft:#0f3d2c;--menu:#0b1712;--veil:#000000b3}
+  :root{--bar:#0a110e;--bar-line:#2a6650;--ink:#f3faf6;--soft:#0f3d2c;--menu:#0b1712;--veil:#000000b3}
   .source-tools{background:var(--surface-panel);box-shadow:inset 0 1px 0 #ffffff0d,0 5px 20px #0000004d}
   .filter-reset{color:var(--accent)}
 }
