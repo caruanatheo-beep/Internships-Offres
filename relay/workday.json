@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-28T02:56:56.918947+00:00",
+ "updated": "2026-12-28T08:56:56.853797+00:00",
  "listings": {
   "BBVA": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": [
     {
      "title": "BECA EN ASSET AND LIABILITY MANAGEMENT | DIRECCION FINANCIERA EN ESPAÑA",
@@ -24,7 +24,7 @@
    ]
   },
   "Barclays": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": [
     {
      "title": "Equity Research Analyst Summer Internship Program 2027 New York",
@@ -284,11 +284,11 @@
    ]
   },
   "BlackRock · professionnels": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": []
   },
   "CIBC Capital Markets": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": [
     {
      "title": "2027 Summer Intern  Equity Research (Buy Side)  Chicago",
@@ -327,11 +327,11 @@
    ]
   },
   "Capital Group": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": []
   },
   "Citi": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": [
     {
      "title": "Foreign Exchange Entry-Level Analyst",
@@ -506,8 +506,25 @@
    ]
   },
   "Deutsche Bank": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": [
+    {
+     "title": "2027 Summer Internship - Client Coverage (Xtrackers + Private Wealth Sales) - Hong Kong SAR",
+     "company": "Deutsche Bank",
+     "location": "Hong Kong, Intl Commerce Ctr",
+     "kind": "Stage",
+     "url": "https://db.wd3.myworkdayjobs.com/en-US/DBWebsite/job/Hong-Kong-Intl-Commerce-Ctr/XMLNAME-2027-Summer-Internship---Client-Coverage--Xtrackers---Private-Wealth-Sales----Hong-Kong-SAR_R0445556-1",
+     "published": "2026-12-28",
+     "score": 60,
+     "start_period": "",
+     "family": "Sales",
+     "deadline": "",
+     "checked_at": "2026-12-28",
+     "source": "Workday career site · Deutsche Bank",
+     "published_inferred": false,
+     "description": "Job Description: Employer: DWS Group Title: 2027 Summer Internship - Client Coverage (Xtrackers + Private Wealth Sales) - Hong Kong SAR Location: Hong Kong SAR Job Code: #LI-ZL1 #LI-01 About DWS: At DWS we’re capturing the opportunities of tomorrow. Join our leading global asset management firm and make an impact on individuals, communities and the world. Whether collaborating to discover innovative solutions, exploring your curiosity or developing new skills – at DWS, we support you in achieving your goals. Invest in your future! About the DWS Internship The DWS Internship offers a unique and exciting opportunity to gain a wide range of practical experiences through individual projects, speaker sessions and networking events. With strong support from mentors and managers, you will be challenged to grow while gaining valuable insights into the world of Asset Management. This is an excellent way to determine whether a career in Financial Services & Asset Management meets your personal aspirations. Subject to performance, successful interns may be offered a place on the DWS Graduate P.A.C.E. Program the following year. As Sales Intern for Xtrackers and Private Wealth Team you will: Assist the Sales team in their daily tasks in close collaboration with the management, product, marketing and support teams based in London and Frankfurt, US. Prepare materials for prospective/current client pitches as well as create product and strategy materials on campaigns and other sales-related requests. Perform competitive landscape intelligence: competitor activity, market trends, ETF flows Participate in conference calls, meetings and contribute to ongoing strategic projects by conducting industry research and presenting findings to the team We are looking for Student in the field of Economics, Finance, Mathematics, or a related subject Strong interest in financial analysis and asset management industry Strong analytical and interpersonal skills A team player with a curious mind Innovators, creative thinkers, and collaborators Excellent communication skills in both English & Chinese written and verbal Experience with either Bloomberg/Morningstar Direct would be desired Eligibility You must be enrolled and on track to graduate from a bachelor’s or master’s degree between December 2027 - July 2028. You must be available to work full-time from the 22nd June and 28th August 2027. You must hold valid right to work in Hong Kong SAR from the 22nd June and 28th August 2027. You must possess less than 12 months of full-time, relevant work experience (excluding other internships). ‍AI & Future Skills The future of asset management will be shaped by people who can combine curiosity, critical thinking and technology. At DWS, interns and graduates are encouraged to explore how emerging technologies, including artificial intelligence, can support research, analysis, productivity and innovation. Through our learning ecosystem, you'll develop the skills needed to work effectively in a rapidly evolving industry while understanding the importance of responsible and ethical use of technology. We welcome candidates from all degree disciplines who demonstrate: Curiosity and a willingness to learn Critical thinking and sound judgement Strong collaboration skills An enthusiasm to using technology and AI-enabled tools to improve outcomes ‍ Our commitment to equal employment opportunity Our values define the working environment we strive to create – diverse, supportive and welcoming of different views. We embrace a culture reflecting a variety of perspectives, insights and backgrounds to drive innovation. We build talented and diverse teams to drive business results and encourage our people to develop to their full potential. Talk to us about flexible work arrangements and other initiatives we offer. We promote good working relationships and encourage high standards of conduct and work performance. DWS is an equal opportunities employer and we welcome applications from talented people from all cultures, countries, races, genders, sexual orientations, disabilities, beliefs and generations. We are committed to providing a working environment free from harassment, discrimination and retaliation. If you have any questions about this program or need us to make any adjustments to help you complete any stage of your application, let us know at dws.ECrecruitment@db.com . Someone from our Early Careers team will get in touch. ‍ We at DWS are committed to creating a diverse and inclusive workplace, one that embraces dialogue and diverse views, and treats everyone fairly to drive a high-performance culture. The value we create for our clients and investors is based on our ability to bring together various perspectives from all over the world and from different backgrounds. It is our experience that teams perform better and deliver improved outcomes when they are able to incorporate a wide range of perspectives. We call this #ConnectingTheDots.",
+     "employment": ""
+    },
     {
      "title": "2027 Graduate Programme - DCM & Syndicate Analyst (f/m/x)",
      "company": "Deutsche Bank",
@@ -545,7 +562,7 @@
    ]
   },
   "Euronext": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": [
     {
      "title": "Equity Listing Analyst Intern",
@@ -601,7 +618,7 @@
    ]
   },
   "FactSet": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": [
     {
      "title": "Client Solutions Associate (Milan, Feb 2027)",
@@ -759,11 +776,11 @@
    ]
   },
   "Fidelity International · professionnels": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": []
   },
   "ING": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": [
     {
      "title": "Praktikant Transaction Service Sales – Wholesale Banking (w/m/d)",
@@ -802,15 +819,15 @@
    ]
   },
   "Invesco": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": []
   },
   "LSEG": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": []
   },
   "MUFG": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": [
     {
      "title": "6 month Internship - Fixed Income Credit Sales: Jan - June 2027",
@@ -934,11 +951,11 @@
    ]
   },
   "Mizuho": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": []
   },
   "Murex": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": [
     {
      "title": "Trading Consultant Internship",
@@ -960,7 +977,7 @@
    ]
   },
   "NatWest Markets": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": [
     {
      "title": "NatWest Markets - Frankfurt Corporate Coverage Internship",
@@ -1084,7 +1101,7 @@
    ]
   },
   "OCBC Global Markets": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": [
     {
      "title": "Junior Credit Analyst/Trader - Global Markets Division",
@@ -1274,23 +1291,6 @@
      "employment": ""
     },
     {
-     "title": "Internship: Global Markets, Asset Liability Management – Collateral, Funding & Repo [Jan - Jun 2027]",
-     "company": "OCBC Global Markets",
-     "location": "OCBC Singapore",
-     "kind": "Stage",
-     "url": "https://ocbc.wd102.myworkdayjobs.com/en-US/External/job/OCBC-Singapore/Internship--Global-Markets--Asset-Liability-Management---Collateral--Funding---Repo--Jan---Jun-2027-_JR00011355",
-     "published": "2026-09-25",
-     "score": 45,
-     "start_period": "January 2027",
-     "family": "Risk / Support",
-     "deadline": "",
-     "checked_at": "2026-12-28",
-     "source": "Workday career site · OCBC Global Markets",
-     "published_inferred": false,
-     "description": "WHO WE ARE: As Singapore’s longest established bank, we have been dedicated to enabling individuals and businesses to achieve their aspirations since 1932. How? By taking the time to truly understand people. From there, we provide support, services, solutions, and career paths that meet their individual needs and desires. Today, we’re on a journey of transformation. Leveraging technology and creativity to become a future-ready learning organisation. But for all that change, our strategic ambition is consistently clear and bold, which is to be Asia’s leading financial services partner for a sustainable future. We invite you to build the bank of the future. Innovate the way we deliver financial services. Work in friendly, supportive teams. Build lasting value in your community. Help people grow their assets, business, and investments. Take your learning as far as you can. Or simply enjoy a vibrant, future-ready career. Your Opportunity Starts Here. Why Join Be part of a team that plays a critical role in managing the bank's balance sheet, funding, and liquidity position. As an Asset Liability Management (ALM) Intern within the Collateral, Funding & Repo team, you'll have the opportunity to work on initiatives that leverage data analytics, artificial intelligence, and automation to enhance decision-making and operational efficiency. You'll develop valuable technical and analytical skills while contributing to the transformation of key treasury and balance sheet management processes. How You Succeed To excel in this role, you'll need to be curious, analytical, and passionate about technology. You'll work closely with business stakeholders to improve analytics capabilities, streamline processes, and explore the application of AI tools to solve real business challenges. Your ability to analyse data, embrace innovation, and translate ideas into practical solutions will help drive meaningful improvements across the team. What You Do Your responsibilities will include: AI & Analytics Innovation: support the enhancement of Asset Liability Management analytics through the use of AI tools, Microsoft Copilot, and intelligent agents Data Analysis: analyse funding, collateral, and balance sheet-related data to generate insights and support business decision-making Process Automation: assist in automating and improving existing daily processes to enhance efficiency, accuracy, and scalability AI Use Case Development: explore and evaluate opportunities to leverage AI and automation technologies to address business needs and improve workflows Reporting & Visualisation: support the development of dashboards, reports, and analytical tools that provide insights into business performance and operational metrics Process Optimisation: review current workflows, identify improvement opportunities, and recommend enhancements to strengthen operational effectiveness Stakeholder Collaboration: work closely with business and technology stakeholders to gather requirements and support the implementation of data-driven solutions Ad-hoc Projects: provide support on strategic initiatives, digital transformation projects, and other assignments as required Who You Work With The Asset Liability Management – Collateral, Funding & Repo team is responsible for supporting the bank's funding, liquidity, and balance sheet management activities. You'll work alongside professionals who manage critical treasury functions and partner with stakeholders across Finance, Risk, Technology, and Global Markets. Through this role, you'll gain valuable exposure to how data, analytics, and technology enable effective balance sheet management within a leading financial institution. Who You Are Open to learning and feedback Strong interest in data analytics, artificial intelligence, and digital transformation Curious and eager to explore innovative technologies and business applications Strong analytical and problem-solving skills Comfortable working with data and generating actionable insights Familiarity with AI tools, automation technologies, and productivity platforms Good communication and interpersonal skills Able to work independently as well as collaboratively within a team Detail-oriented with a continuous improvement mindset Currently pursuing an undergraduate or postgraduate degree Learning Objectives This internship will provide you with: Exposure to Asset Liability Management, funding, collateral management, and balance sheet optimisation activities Hands-on experience applying AI tools, Microsoft Copilot, and intelligent agents to real business use cases Opportunities to develop data analytics, automation, and process optimisation capabilities Experience supporting digital transformation initiatives within a treasury and balance sheet management environment Exposure to reporting, dashboard development, and business intelligence tools Opportunities to strengthen analytical, problem-solving, and stakeholder management skills Insights into how technology and AI are transforming financial services and treasury operations Practical experience contributing to projects that improve operational efficiency, data-driven decision-making, and business performance within a leading financial institution What we offer: Competitive base salary. A suite of holistic, flexible benefits to suit every lifestyle. Community initiatives. Industry-leading learning and professional development opportunities. Your wellbeing, growth and aspirations are every bit as cared for as the needs of our customers.",
-     "employment": ""
-    },
-    {
      "title": "Internship: Global Investment Banking Division, Loan Capital Markets [Dec 2026 - Jun 2027]",
      "company": "OCBC Global Markets",
      "location": "OCBC Singapore",
@@ -1305,23 +1305,6 @@
      "source": "Workday career site · OCBC Global Markets",
      "published_inferred": false,
      "description": "WHO WE ARE: As Singapore’s longest established bank, we have been dedicated to enabling individuals and businesses to achieve their aspirations since 1932. How? By taking the time to truly understand people. From there, we provide support, services, solutions, and career paths that meet their individual needs and desires. Today, we’re on a journey of transformation. Leveraging technology and creativity to become a future-ready learning organisation. But for all that change, our strategic ambition is consistently clear and bold, which is to be Asia’s leading financial services partner for a sustainable future. We invite you to build the bank of the future. Innovate the way we deliver financial services. Work in friendly, supportive teams. Build lasting value in your community. Help people grow their assets, business, and investments. Take your learning as far as you can. Or simply enjoy a vibrant, future-ready career. Your Opportunity Starts Here. Why Join Be part of a team that helps businesses access capital and execute strategic financing transactions across global markets. As a Loan Capital Markets Intern, you'll gain firsthand exposure to syndicated financing transactions and work alongside experienced professionals who originate, structure, and execute complex deals for corporate clients. You'll have the opportunity to develop your financial analysis, credit assessment, and transaction execution skills while contributing to financing solutions that support business growth and expansion. How You Succeed To excel in this role, you'll need to be analytical, proactive, and able to thrive in a fast-paced environment. You'll work closely with deal teams and stakeholders across the bank to support transaction origination, underwriting, and execution activities. Your ability to analyse financial information, pay attention to detail, and communicate effectively will be key to supporting successful deal outcomes and delivering value to clients. What You Do Your responsibilities will include: Transaction Execution Support: assist in the structuring and execution of syndicated financing transactions across various sectors and markets Term Sheet Preparation: support the drafting and preparation of financing term sheets, deal summaries, and transaction materials Syndication Activities: assist in coordinating syndication launches, lender roadshows, investor communications, and information package distribution Credit & Financial Analysis: analyse financial statements, key credit metrics, and business performance to support underwriting and transaction evaluation Financial Modelling: assist in building and reviewing financial models used in transaction analysis and credit assessments Pitchbook Preparation: support the preparation of client presentations, underwriting proposals, and marketing materials for financing opportunities Documentation Review: assist in reviewing legal and transaction documentation to ensure alignment with agreed financing terms and transaction requirements Ad-hoc Projects: provide support on strategic initiatives, market updates, and other assignments as required Who You Work With Global Investment Banking partners corporates, financial sponsors, and institutional clients by providing financing and advisory solutions to support their strategic objectives. Within the Loan Capital Markets team, you'll work alongside professionals who structure, arrange, underwrite, and syndicate loan transactions across a broad range of industries and markets. You'll gain valuable exposure to transaction execution, credit analysis, capital raising, and the collaborative nature of investment banking. Who You Are Open to learning and feedback Strong interest in corporate finance, investment banking, and capital markets Good understanding of financial statements and credit analysis principles Strong analytical, quantitative, and problem-solving skills Experience with financial modelling would be advantageous Excellent written and verbal communication skills Able to write clearly, concisely, and professionally Proficient in Microsoft Office applications, particularly PowerPoint and Excel Independent, self-motivated, and able to take initiative Strong interpersonal skills and ability to work effectively in a team environment Meticulous, organised, and able to perform under pressure in a dynamic environment Prior internship experience within banking or financial services would be advantageous Currently pursuing an undergraduate or postgraduate degree Learning Objectives This internship will provide you with: A foundational understanding of syndicated loan structures, transaction processes, and key market participants Exposure to the roles of arranger, agent, and participant banks within syndicated financing transactions Hands-on experience analysing financial statements, credit profiles, and key borrower metrics Exposure to the full lifecycle of a financing transaction, from origination and pitching to syndication and successful closing Opportunities to develop financial modelling, credit analysis, and transaction execution capabilities Experience preparing pitchbooks, underwriting proposals, transaction materials, and client communications Insights into the legal, commercial, and operational considerations involved in loan capital markets transactions Exposure to collaboration across investment banking, risk management, legal, operations, and product teams to deliver successful financing solutions A deeper understanding of how capital markets solutions support corporate growth and strategic business objectives within a global banking environment What we offer: Competitive base salary. A suite of holistic, flexible benefits to suit every lifestyle. Community initiatives. Industry-leading learning and professional development opportunities. Your wellbeing, growth and aspirations are every bit as cared for as the needs of our customers.",
-     "employment": ""
-    },
-    {
-     "title": "Internship: Group Risk Management, Group Risk Portfolio Management, Portfolio Insights & Validation [Jan to May 2027]",
-     "company": "OCBC Global Markets",
-     "location": "OCBC Singapore",
-     "kind": "Stage",
-     "url": "https://ocbc.wd102.myworkdayjobs.com/en-US/External/job/OCBC-Singapore/Internship--Group-Risk-Management--Group-Risk-Portfolio-Management--Portfolio-Insights---Validation--Jan-to-May-2027-_JR00010978-1",
-     "published": "2026-09-14",
-     "score": 45,
-     "start_period": "January 2027",
-     "family": "Asset Management",
-     "deadline": "",
-     "checked_at": "2026-12-28",
-     "source": "Workday career site · OCBC Global Markets",
-     "published_inferred": false,
-     "description": "WHO WE ARE: As Singapore’s longest established bank, we have been dedicated to enabling individuals and businesses to achieve their aspirations since 1932. How? By taking the time to truly understand people. From there, we provide support, services, solutions, and career paths that meet their individual needs and desires. Today, we’re on a journey of transformation. Leveraging technology and creativity to become a future-ready learning organisation. But for all that change, our strategic ambition is consistently clear and bold, which is to be Asia’s leading financial services partner for a sustainable future. We invite you to build the bank of the future. Innovate the way we deliver financial services. Work in friendly, supportive teams. Build lasting value in your community. Help people grow their assets, business, and investments. Take your learning as far as you can. Or simply enjoy a vibrant, future-ready career. Your Opportunity Starts Here. Why Join Be part of a team that is exploring how Generative AI can transform risk management and reporting processes. As an Intern within Portfolio Insights & Validation, you'll have the opportunity to work on innovative AI-driven initiatives that enhance portfolio insights, streamline reporting workflows, and improve decision-making. You'll develop technical and analytical skills while gaining valuable exposure to model validation, portfolio reporting, and the practical application of emerging technologies in a banking environment. How You Succeed To excel in this role, you'll need to be curious, analytical, and passionate about technology. You'll work closely with validation and reporting teams to explore how Generative AI can support business processes and drive operational efficiency. Your ability to analyse data, develop solutions, and communicate ideas effectively will be key to delivering meaningful outcomes and helping the team unlock new opportunities through innovation. What You Do Your responsibilities will include: Generative AI Development: support the development, testing, and evaluation of Generative AI initiatives that enhance portfolio reporting and risk management activities Solution Design & Automation: assist in coding, designing, and implementing Gen AI capabilities to automate the generation of portfolio commentary and reporting insights Data Analysis: analyse data and business requirements to identify opportunities where AI-driven solutions can improve efficiency and support decision-making Report Review & Validation Support: collaborate with validation and reporting teams to support the review of reports and ensure outputs are accurate, meaningful, and aligned with business needs Workflow Optimisation: identify opportunities to streamline existing processes and improve productivity through the adoption of AI-enabled tools and solutions Research & Innovation: conduct research on emerging AI technologies, industry developments, and potential use cases relevant to risk management and portfolio analytics Stakeholder Collaboration: work closely with business, validation, and reporting teams to gather requirements, test solutions, and support implementation activities Ad-hoc Projects: provide support on other analytics, innovation, and portfolio management initiatives as assigned Who You Work With Group Risk Portfolio Management plays a critical role in supporting effective risk management, portfolio oversight, and data-driven decision-making across the bank. Within the Portfolio Insights & Validation team, you'll work alongside risk professionals, analysts, and stakeholders who leverage data, analytics, and technology to strengthen portfolio management capabilities. You'll gain valuable exposure to model validation, portfolio reporting, and the use of emerging technologies to improve business outcomes. Who You Are Open to learning and feedback Strong interest in Generative AI, data analytics, and technology innovation Proficient in Python and comfortable developing scripts for data analysis and automation Analytical, curious, and solution-oriented Strong problem-solving and critical-thinking skills Good communication and presentation skills Comfortable working with data and translating insights into actionable recommendations Able to work effectively both independently and as part of a team Currently pursuing an undergraduate or postgraduate degree Learning Objectives This internship will provide you with: Hands-on experience in model validation and portfolio reporting within a banking environment Exposure to real-world applications of Generative AI in risk management and reporting processes Opportunities to develop technical skills in Python, automation, and AI-enabled solutions Practical experience designing, testing, and implementing Gen AI capabilities to address business challenges Insights into portfolio analytics, reporting frameworks, and validation processes Exposure to collaboration across risk, analytics, and business teams Opportunities to strengthen analytical, problem-solving, and professional communication skills A deeper understanding of how emerging technologies are transforming risk management, reporting, and decision-making within the financial services industry What we offer: Competitive base salary. A suite of holistic, flexible benefits to suit every lifestyle. Community initiatives. Industry-leading learning and professional development opportunities. Your wellbeing, growth and aspirations are every bit as cared for as the needs of our customers.",
      "employment": ""
     },
     {
@@ -1378,7 +1361,7 @@
    ]
   },
   "PIMCO": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": [
     {
      "title": "2027 MBA Summer Intern - Account Manager, London (Arabic, Dutch, Nordic, Hebrew Language Speaking)",
@@ -1655,7 +1638,7 @@
    ]
   },
   "RBC Capital Markets": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": [
     {
      "title": "2028 Capital Markets, Global Markets Sales & Trading Summer Analyst",
@@ -1694,7 +1677,7 @@
    ]
   },
   "RBC Capital Markets · professionnels": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": [
     {
      "title": "2028 Capital Markets, Global Markets Sales & Trading Summer Analyst",
@@ -1733,7 +1716,7 @@
    ]
   },
   "Rothschild & Co": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": [
     {
      "title": "Stage Risques de Marché - Janvier 2027",
@@ -1755,7 +1738,7 @@
    ]
   },
   "S&P Global Market Intelligence": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": [
     {
      "title": "Summer Intern - Equity Research, EMEA Dividend Forecasting",
@@ -1811,7 +1794,7 @@
    ]
   },
   "Santander CIB": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": [
     {
      "title": "Werkstudent Inside Sales (w/m/d)",
@@ -1850,11 +1833,11 @@
    ]
   },
   "State Street": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": []
   },
   "TD Securities": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": [
     {
      "title": "2028 Summer Analyst Program - Capital Markets (New York)",
@@ -1910,25 +1893,8 @@
    ]
   },
   "TP ICAP": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": [
-    {
-     "title": "Trainee Broker, Crude Swaps",
-     "company": "TP ICAP",
-     "location": "Singapore",
-     "kind": "Graduate",
-     "url": "https://tp.wd107.myworkdayjobs.com/en-US/TP-ICAP/job/Singapore/Trainee-Broker--Crude-Swaps_R6154",
-     "published": "2026-12-23",
-     "score": 45,
-     "start_period": "",
-     "family": "Sales",
-     "deadline": "",
-     "checked_at": "2026-12-28",
-     "source": "Workday career site · TP ICAP",
-     "published_inferred": false,
-     "description": "Group Overview The TP ICAP Group is a world leading provider of market infrastructure. Our purpose is to provide clients with access to global financial and commodities markets, improving price discovery, liquidity, and distribution of data, through responsible and innovative solutions. Through our people and technology, we connect clients to superior liquidity and data solutions. The Group is home to a stable of premium brands. Collectively, TP ICAP is the largest interdealer broker in the world by revenue, the number one Energy & Commodities broker in the world, the world’s leading provider of OTC data, and an award winning all-to-all trading platform. The Group operates from more than 60 offices in 27 countries. We are 5,300 people strong. We work as one to achieve our vision of being the world’s most trusted, innovative, liquidity and data solutions specialist. About PVM: PVM is the world's leading broker of oil instruments, including over-the-counter broking of Swaps, Forwards, and Physical Crude Oil and Refined Products, together with exchange broking of WTI, Brent and Gasoil Futures contracts. Our non-oil business covers broking of Physical and Financial Coal, and EU Carbon Allowances and Offsets. We provide broking and high quality, value-added execution services for Swaps, Forwards, Physical Oil, Refined Petroleum Products, Futures Contracts and Renewables. Role: TP is looking for hungry individuals who flourish in a team environment. Individuals who are sociable and thrive in building long term relationships with clients, this is the right opportunity for you! Prior experience is not a prerequisite, as long as you have a keen interest in financial markets. You will be required to work in a fast paced energetic environment. Responsibilities: Maintain and develop existing client relationships and make contact with prospective new clients where appropriate Maintain an up to date knowledge of the products and markets in which you work; actively solicit feedback from industry participants through various means, including trade calls, surveys, industry events, trade shows and conferences Understand the desk’s business strategy and seek to identify new business opportunities relating to trends, future markets, products and clients On-board new clients following the correct process with the Client On-Boarding team Assess client needs and financial conditions to identify internal cross selling opportunities Understand pertinent regulation within the evolving regulatory landscape Support a risk and compliance aware culture and comply with group policies Exercise independent judgement and act with integrity, care, skill and diligence to avoid conflicts of interest and escalate issues as appropriate What we require from you: A passion for working with people, demonstrate strong ability to build relationships and network Possess excellent communication and collaboration skills. Able to work effectively with a diverse team. Understands ideas and has a viewpoint on the markets and economy Comfortable with ambiguous, ever-changing situations. #PVM About TP ICAP Group The TP ICAP Group is a world-leading provider of financial markets infrastructure and data. Our purpose is to provide clients with access to global financial and commodities markets, improving price discovery, liquidity, and distribution of data, through responsible and innovative solutions. Through our people and technology, we connect clients to superior liquidity and data solutions. The Group is home to a stable of premium brands. Collectively, TP ICAP is the largest interdealer broker in the world by revenue, a leading Energy & Commodities broker, the world’s leading provider of OTC data, and an award winning all-to-all trading platform. Founded in London in 1866, the Group operates from more than 60 offices in 28 countries. We work as one to achieve our vision of being the world’s most trusted, innovative, liquidity and data solutions specialist. Not The Perfect Fit? If you’re concerned about not meeting every requirement, we want to reassure you: TP ICAP is deeply committed to inclusivity and building a work environment where everyone can thrive, no matter their background. If you’re excited about this role but feel your experience doesn’t check every box, we encourage you to apply. You might be the perfect fit for this position or another within our organisation. Our Talent Acquisition team is here to help you discover how your unique talents could make a meaningful impact. Don’t hesitate to take the leap and explore new possibilities with us—your potential is what matters most. AI in Recruitment We may use artificial intelligence (AI) and other technologies to support aspects of our recruitment process. These technologies are designed to support, rather than replace, human judgement and decision-making. All applications are reviewed and qualified by a member of our Talent Acquisition team. To learn more about how we use AI in recruitment, including information relevant to your location, please see our AI in Recruitment Policy Location Singapore - 50 Raffles Place - Singapore",
-     "employment": "Full time"
-    },
     {
      "title": "Broker Trainee",
      "company": "TP ICAP",
@@ -2102,7 +2068,7 @@
    ]
   },
   "Wells Fargo": {
-   "collected_at": "2026-12-28T02:56:56.918947+00:00",
+   "collected_at": "2026-12-28T08:56:56.853797+00:00",
    "jobs": []
   }
  }
