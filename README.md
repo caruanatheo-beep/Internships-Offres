@@ -1,37 +1,21 @@
 # MarketDesk — offres publiques
 
 Site statique consacré aux stages, VIE et programmes graduate en finance de marché.
-Les lieux affichés sont normalisés en français, sans confondre Paris et ses
-communes voisines ni supprimer les lieux multiples. Le libellé public d'origine
-reste dans `location_source` pour la recherche et les identifiants des alertes ;
-les lieux contradictoires ne sont pas corrigés par supposition.
-Commerzbank est collecté via son catalogue public paginé, Standard Chartered via
-son sitemap et ses fiches publiques. Les dates de début et de publication restent
-distinctes ; les annonces expirées sont écartées avant publication.
-Candriam est collecté directement depuis son RSS public et BNY depuis son portail
-Oracle. Les postes de relation clients en gestion d'actifs sont classés Sales
-uniquement lorsqu'une mission au sein de l'équipe commerciale est documentée.
-Le filtre « Graduate / Junior » inclut les intitulés Junior Analyst / Analyste junior
-pertinents en marchés et gestion d'actifs. Les intitulés génériques nécessitent une
-description confirmant le desk ; les exigences explicites de trois ans d'expérience
-minimum et les métiers Middle Office, KYC et finance corporate restent exclus.
+Les règles de sélection des offres et les pièges par source sont dans
+[`internships_project/SOURCES.md`](internships_project/SOURCES.md).
+
+## Collecte
+
 GitHub Pages sert uniquement les fichiers HTML/CSS/JS, logos PNG et offres publiques.
-La collecte Python vise une actualisation horaire, de 8 h à Paris jusqu'à
-22 h à New York inclus, tous les jours et indépendamment du PC. Trois créneaux
-à h 13, h 33 et h 53 permettent de rattraper un déclenchement manqué. La collecte
-est ignorée si les données publiées ont moins de 55 minutes ; les lancements
-manuels restent disponibles. Une erreur de lecture de la date autorise la reprise.
-La plage se ferme à 5 h le lendemain à Paris, ou à 4 h pendant les semaines
-de décalage des changements d'heure entre les deux pays.
-Un contrôle des deux fuseaux bloque les collectes hors plage. Les caches des
-sources expirent après 55 minutes pour permettre une nouvelle vérification à
-chaque cycle ; les délais de reprise des sources en erreur restent respectés.
-GitHub peut retarder ou omettre des déclenchements : ces créneaux réduisent le
-risque sans garantir une cadence horaire stricte.
-Le dépôt principal MarketVillage fournit aussi un secours Windows : toutes les
-15 minutes, il peut relancer ce workflow si le catalogue a plus d'une heure et
-qu'aucune exécution n'est active. Ce secours exige un PC allumé et une session
-ouverte ; son mode `recovery` revérifie les horaires et la fraîcheur côté GitHub.
+La collecte est prévue trois fois par heure (h 13, h 33, h 53), de 8 h à Paris jusqu'à
+22 h à New York inclus. Elle est ignorée si les données publiées ont moins de
+55 minutes ; les lancements manuels restent possibles à toute heure.
+GitHub retarde ou omet la plupart de ces déclenchements (mesuré en décembre 2026).
+L'essentiel des mises à jour vient d'un secours Windows, fourni par le dépôt
+MarketVillage : toutes les 15 minutes, il peut relancer ce workflow (mode `recovery`)
+si le catalogue a plus d'une heure. Il exige un PC allumé et une session ouverte.
+Ce même PC publie dans `relay/` les offres BNP et Workday que GitHub ne peut pas lire ;
+elles sont ignorées après 30 heures.
 
 ## Sécurité
 
@@ -132,48 +116,24 @@ Les suggestions ne déclenchent aucun email. Elles sont consultables dans Source
 après enregistrement par le récepteur public. Les alertes des nouvelles offres
 continuent séparément avec le SMTP GitHub existant.
 
-Le récepteur est déployé séparément avec `deploy/source-suggestions/wrangler.jsonc`.
-Le formulaire reste désactivé si `SOURCE_REQUEST_ENDPOINT` est vide ; cette variable
-publique ne doit être renseignée qu'après validation d'une écriture réelle.
-Aucun Google Form n'est utilisé. Le site GitHub Pages est statique : le fichier
-des offres est écrit par GitHub Actions, et la saisie des visiteurs nécessite
-un récepteur distant pour devenir visible aux autres visiteurs.
+Le code du récepteur n'est pas dans ce dépôt. `SOURCE_REQUEST_ENDPOINT` vide
+désactive le formulaire ; ne la renseigner qu'après validation d'une écriture réelle.
 
 ## Développement
 
-`python scripts/build_internships_pages.py --collect --output _site`
+    python -m pip install -r deploy/github-pages/requirements.txt pytest
+    python -m playwright install chromium
+    python -m pytest -q
+    python scripts/build_internships_pages.py --collect --output _site
 
-Sur GitHub Actions, la collecte tourne sous `xvfb-run` : Chromium dispose d'un
-écran virtuel pour les pages BNP rendues en JavaScript. Aucune fenêtre ne
-s'ouvre sur l'ordinateur de l'utilisateur, aucun compte BNP n'est utilisé.
-Le lecteur PDF `pypdf` est installé pour les fiches ODDO et Comgest. Les erreurs
-des sources publiques sont diagnostiquées dans les logs de collecte, sans
-paramètres SMTP ni clés IA. Une liste lisible sans poste correspondant aux
-critères est distinguée d'un échec de chargement.
+Le répertoire de sortie doit être vide. Sans `--collect`, la page est construite
+depuis le cache d'offres existant. Sur GitHub Actions, la collecte tourne sous
+`xvfb-run`, car BNP refuse un navigateur sans écran.
 
-Le répertoire de sortie doit être vide. Pour une prévisualisation hors ligne,
-préparer un cache d'offres publiques puis omettre `--collect`.
-Les critères géographiques et les dates de début sont calculés par le collecteur
-existant. La pertinence suit son classement ; recherche et filtres s'appliquent
-instantanément dans le navigateur. Aucun appel réseau n'est requis pour filtrer.
+`scripts/run_internships_gate.py` lance les tests avant chaque collecte : un test
+partagé en échec bloque tout, un test propre à une source n'écarte que cette source.
+La même vérification avec 30 jours d'avance signale les dates de test bientôt périmées.
 
-Les filtres actifs s'affichent en pastilles amovibles et sont repris dans l'URL
-(`?contrat=VIE&metier=Sales`) pour partager une recherche. Sur téléphone, la recherche
-reste visible en haut de l'écran et les filtres s'ouvrent dans un panneau en bas de
-l'écran. Les variantes d'une même offre qui ne diffèrent que par une parenthèse finale
-(langue, promotion) sont regroupées sur une carte, avec tous leurs liens. Le thème
-sombre suit le réglage de l'appareil.
-Le filtre « Lieu » propose les pays puis leurs villes (`?lieu=p:France`, `?lieu=c:Paris`),
-calculés depuis les lieux normalisés des offres. `og-image.png` sert d'aperçu lors des
-partages et `manifest.webmanifest` permet d'ajouter le site à l'écran d'accueil.
-
-La barre de tri sous les filtres propose Pertinence et Publication récente.
-Les deux choix sont exclusifs et accessibles au clavier. Les fichiers CSS et JS
-portent une version calculée sur leur contenu pour éviter les mélanges de versions
-dans le cache du navigateur.
-
-La pertinence combine le score poste/localisation normalisé sur 50 points, la
-fenêtre avril–septembre 2027 sur 35 points et la proximité d'avril 2027 sur 15
-points (2,5 points de moins par mois d'écart). La publication la plus récente
-départage uniquement les scores égaux. Un score source inhabituellement élevé
-est plafonné pour qu'il ne puisse pas écraser les deux critères de disponibilité.
+La pertinence compte 50 points pour le poste et le lieu, 35 pour un début entre avril
+et septembre 2027 et 15 pour la proximité d'avril 2027 ; la publication la plus récente
+départage les égalités.
