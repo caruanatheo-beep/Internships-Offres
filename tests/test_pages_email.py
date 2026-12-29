@@ -97,3 +97,62 @@ def test_disabling_email_never_uses_delivery_or_ledger(monkeypatch):
     ledger = Mock()
     assert alerts.notify(snapshot("Sales Rates"), ledger, send=Mock()) == 0
     ledger.read.assert_not_called()
+
+
+def digest(data):
+    message = email_alerts.build_message(list(alerts.public_offers(data).values()), "owner@example.com", "alerts@example.com")
+    return (message["Subject"], message.get_body(preferencelist=("plain",)).get_content(),
+            message.get_body(preferencelist=("html",)).get_content())
+
+
+def test_single_offer_is_named_in_the_subject_and_unknown_start_is_left_out():
+    data = snapshot("Beca Tesorería")
+    data["offers"][0].update(location="Madrid · Espagne", location_source="Madrid, Communauté de Madrid, Espagne",
+                             start="Non précisé")
+    subject, plain, page = digest(data)
+    assert subject == "Nouvelle offre · BNP Paribas : Beca Tesorería (Madrid, Espagne)"
+    for body in (plain, page):
+        assert "Non précisé" not in body and "Début" not in body
+        assert "Publiée le 11 novembre" in body and "2026-11-11" not in body
+
+
+def test_paris_comes_first_and_every_offer_keeps_its_link():
+    data = snapshot("Equity Sales", "Sales Credit")
+    data["offers"][0].update(company="ING", location="Francfort · Allemagne", location_source="Frankfurt")
+    subject, plain, page = digest(data)
+    assert subject == "2 nouvelles offres · BNP Paribas, ING"
+    for body in (plain, page):
+        assert body.index("https://careers.example.com/jobs/1") < body.index("https://careers.example.com/jobs/0")
+
+
+def test_same_post_on_two_employer_sites_is_one_entry_with_both_links():
+    data = snapshot("COO - BM US Academy", "COO – BM US Academy")
+    for offer, source in zip(data["offers"], ("Porto, District de Porto, Portugal", "Porto, Porto, Portugal")):
+        offer.update(location=source.rsplit(",", 1)[0] + " · Portugal", location_source=source)
+    assert len(alerts.public_offers(data)) == 2
+    subject, plain, page = digest(data)
+    assert subject.startswith("Nouvelle offre ·")
+    for body in (plain, page):
+        assert "https://careers.example.com/jobs/0" in body and "https://careers.example.com/jobs/1" in body
+
+
+def test_large_digest_stays_under_the_gmail_limit_and_counts_the_rest():
+    data = snapshot(*(f"Sales Desk {index} " + "x" * 80 for index in range(150)))
+    subject, plain, page = digest(data)
+    assert subject.startswith("150 nouvelles offres")
+    assert len(page.encode()) < 100_000
+    shown = page.count(">Voir l’offre<")
+    assert 0 < shown < 150 and f"{150 - shown} autres offres" in page
+    assert plain.count("https://careers.example.com/jobs/") == 150
+
+
+def test_offer_text_is_escaped_in_html():
+    page = digest(snapshot('Sales <script>alert("x")</script>'))[2]
+    assert "<script>" not in page
+
+
+def test_paris_stays_visible_in_a_long_list_of_places():
+    data = snapshot("Quant Internship")
+    data["offers"][0].update(location="Aarhus · Danemark / Budapest · Hongrie / Dubaï · Émirats arabes unis / Paris · France",
+                             location_source="Aarhus, Budapest, Dubai, Paris")
+    assert "Paris, Aarhus, Budapest et 1 autre" in digest(data)[1]

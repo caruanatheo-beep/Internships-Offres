@@ -30,6 +30,7 @@ def public_offers(snapshot: dict) -> dict[str, object]:
     for record in snapshot["offers"]:
         source = "JobTeaser · sitemap" if urlsplit(record["url"]).hostname in {"www.jobteaser.com", "jobteaser.com"} else "Site employeur"
         offers.append(SimpleNamespace(**{**record, "location": record.get("location_source", record["location"]),
+                                        "location_display": record["location"],
                                         "start_period": record["start"], "source": source,
                                         "published_inferred": record["date_label"].startswith("Détectée")}))
     return {hashlib.sha256(key.encode()).hexdigest(): job
@@ -90,7 +91,7 @@ def notify(snapshot: dict, ledger: Ledger, *, send=email_alerts._send_message) -
     if not fresh:
         print("No newly detected direct-source offer; no email")
         return 0
-    message = email_alerts._message(list(fresh.values()), config.recipient, config.sender)
+    message = email_alerts.build_message(list(fresh.values()), config.recipient, config.sender)
     send(config, message)
     # Never mark an offer as notified before SMTP accepts the message.
     ledger.write(seen | set(fresh))
