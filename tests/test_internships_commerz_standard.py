@@ -150,3 +150,10 @@ def test_http_200_challenge_is_not_reported_as_empty_success(monkeypatch,company
     monkeypatch.setattr(jobs.requests,'get',lambda *a,**k:response('<h1>Please wait</h1>'))
     with pytest.raises(ValueError):
         jobs._bank_career_detail(url,company)
+
+
+def test_commerz_unquoted_postal_code_with_leading_zero(monkeypatch):
+    page=commerz_detail().replace('"addressLocality"','"postalCode":06108,"addressLocality"')
+    monkeypatch.setattr(jobs.requests,'get',lambda *a,**k:response(page))
+    job=jobs._bank_career_detail(COMMERZ,'Commerzbank')
+    assert job.title=='Praktikant*in Capital Markets - Bond Sales' and job.published=='2026-10-26'
