@@ -17,8 +17,9 @@ from contextlib import closing
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from email.message import EmailMessage
-from html import escape
 from urllib.parse import urlparse
+
+from .email_digest import build_message
 
 _send_lock = threading.Lock()
 _EMAIL_RE = re.compile(r"[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+\Z")
@@ -107,130 +108,6 @@ def _connect():
     return connection
 
 
-def _message(jobs: list[object], recipient: str, sender: str, *, preview: bool = False) -> EmailMessage:
-    count = len(jobs)
-    message = EmailMessage()
-    message["From"] = sender
-    message["To"] = recipient
-    message["Subject"] = ("Aperçu des alertes offres" if preview else
-                          f"{count} nouvelle{'s' if count > 1 else ''} offre{'s' if count > 1 else ''} en finance de marché")
-    lines = [
-        (f"Aperçu du format avec {count} offre{'s' if count > 1 else ''} déjà en cache."
-         if preview else
-         f"{count} nouvelle{'s' if count > 1 else ''} offre{'s' if count > 1 else ''} détectée{'s' if count > 1 else ''} depuis la dernière alerte."),
-        "",
-    ]
-    cards = []
-    for job in jobs:
-        title = str(getattr(job, "title", "") or "").strip()[:220]
-        company = str(getattr(job, "company", "") or "").strip()[:120]
-        location = str(getattr(job, "location", "") or "").strip()[:120]
-        kind = str(getattr(job, "kind", "") or "").strip()[:60]
-        family = str(getattr(job, "family", "") or "").strip()[:80]
-        start_period = str(getattr(job, "start_period", "") or "").strip()[:80]
-        deadline = str(getattr(job, "deadline", "") or "").strip()[:80]
-        source = str(getattr(job, "source", "") or "").strip()[:100]
-        url = str(getattr(job, "url", "") or "").strip()
-        published = str(getattr(job, "published", "") or "").strip()
-        inferred = bool(getattr(job, "published_inferred", False))
-        initials = "".join(part[0] for part in company.split()[:2]).upper() or "?"
-        date_text = (f"{'Détectée' if inferred else 'Publiée'} le {published}"
-                     if published else "Date non indiquée")
-        lines.extend((
-            f"{company} — {title}",
-            f"Lieu : {location or 'non indiqué'}",
-        ))
-        if start_period:
-            lines.append(f"Début annoncé : {start_period}")
-        if deadline:
-            lines.append(f"Date limite : {deadline}")
-        lines.extend((
-            date_text,
-            url,
-            "",
-        ))
-        badge = (
-            '<span style="display:inline-block;margin:0 6px 6px 0;padding:5px 9px;'
-            'border:1px solid #e1d6fb;border-radius:7px;background:#f2edff;'
-            'color:#6240b5;font-size:12px;font-weight:700;line-height:16px;">'
-            f'{escape(kind)}</span>' if kind else ''
-        )
-        if family:
-            badge += (
-                '<span style="display:inline-block;margin:0 6px 6px 0;padding:5px 9px;'
-                'border:1px solid #e0e3eb;border-radius:7px;background:#f8f9fc;'
-                'color:#344159;font-size:12px;line-height:16px;">'
-                f'{escape(family)}</span>'
-            )
-        for label in ([f"Début : {start_period}"] if start_period else []) + (
-            [f"Limite : {deadline}"] if deadline else []
-        ):
-            badge += (
-                '<span style="display:inline-block;margin:0 6px 6px 0;padding:5px 9px;'
-                'border:1px solid #f0dfb8;border-radius:7px;background:#fff8e8;'
-                'color:#845e16;font-size:12px;line-height:16px;">'
-                f'{escape(label)}</span>'
-            )
-        cards.append(
-            '<tr><td style="padding:0 0 12px;">'
-            '<table role="presentation" cellpadding="0" cellspacing="0" width="100%" '
-            'style="border:1px solid #e0e3eb;border-radius:12px;background:#ffffff;">'
-            '<tr><td style="padding:20px 22px 17px;font-family:Arial,Helvetica,sans-serif;">'
-            '<table role="presentation" cellpadding="0" cellspacing="0" width="100%" '
-            'style="margin:0 0 14px;"><tr>'
-            '<td width="43" valign="top" style="padding-right:11px;">'
-            '<span style="display:block;width:38px;height:38px;border-radius:9px;'
-            'background:#eee9f9;color:#6240b5;text-align:center;line-height:38px;'
-            'font-size:13px;font-weight:700;">'
-            f'{escape(initials)}</span></td>'
-            '<td valign="middle"><p style="margin:0 0 2px;color:#17203a;font-size:15px;'
-            f'font-weight:700;line-height:20px;">{escape(company or "Employeur non indiqué")}</p>'
-            '<p style="margin:0;color:#647184;font-size:13px;line-height:18px;">'
-            f'{escape(location or "Lieu non indiqué")}</p></td>'
-            '<td align="right" valign="top" style="color:#647184;font-size:11px;'
-            f'line-height:18px;white-space:nowrap;">{escape(date_text)}</td>'
-            '</tr></table>'
-            '<h2 style="margin:0 0 13px;color:#17203a;font-size:19px;font-weight:700;line-height:26px;">'
-            f'{escape(title)}</h2>'
-            f'<div style="margin:0 0 12px;line-height:28px;">{badge}</div>'
-            '<table role="presentation" cellpadding="0" cellspacing="0" width="100%" '
-            'style="border-top:1px solid #e8eaf0;"><tr>'
-            '<td style="padding:13px 8px 0 0;color:#647184;font-size:12px;line-height:18px;">'
-            f'{escape(source or "Source non indiquée")}</td>'
-            '<td align="right" style="padding:13px 0 0;white-space:nowrap;">'
-            f'<a href="{escape(url, quote=True)}" style="color:#6240b5;font-size:13px;'
-            'font-weight:700;text-decoration:underline;">Voir l’offre ↗</a></td>'
-            '</tr></table></td></tr></table></td></tr>'
-        )
-    lines.append("Ces offres sont sélectionnées par les filtres de finance de marché du dashboard. Vérifie l'annonce d'origine avant de postuler.")
-    message.set_content("\n".join(lines))
-    html_body = (
-        '<!doctype html><html lang="fr"><head><meta charset="utf-8">'
-        '<meta name="viewport" content="width=device-width,initial-scale=1"></head>'
-        '<body style="margin:0;padding:0;background:#f7f7fb;color:#17203a;">'
-        '<table role="presentation" cellpadding="0" cellspacing="0" width="100%" '
-        'style="background:#f7f7fb;"><tr><td align="center" style="padding:24px 14px;">'
-        '<table role="presentation" cellpadding="0" cellspacing="0" width="100%" '
-        'style="max-width:620px;"><tr><td style="padding:23px 24px 24px;'
-        'border:1px solid #e1d6fb;border-radius:14px;background:#f2edff;'
-        'font-family:Arial,Helvetica,sans-serif;">'
-        '<p style="margin:0 0 8px;color:#6240b5;font-size:12px;font-weight:700;'
-        f'letter-spacing:1px;">{"APERÇU DES ALERTES" if preview else "ALERTES OFFRES"}</p>'
-        f'<h1 style="margin:0 0 8px;color:#17203a;font-size:26px;line-height:32px;">'
-        f'{count} offre{"s" if count > 1 else ""} {"en exemple" if preview else "nouvelle" + ("s" if count > 1 else "")}</h1>'
-        '<p style="margin:0;color:#526079;font-size:14px;line-height:21px;">'
-        f'{"Offres déjà en cache · aucun suivi modifié." if preview else "En finance de marché, depuis ta dernière alerte."}</p>'
-        '</td></tr><tr><td style="height:16px;"></td></tr>'
-        + ''.join(cards) +
-        '<tr><td style="padding:7px 3px;color:#647184;font-family:Arial,Helvetica,sans-serif;'
-        'font-size:12px;line-height:19px;">Les annonces proviennent des sources indiquées. '
-        'Vérifie chaque offre sur son site d’origine avant de postuler.</td></tr>'
-        '</table></td></tr></table></body></html>'
-    )
-    message.add_alternative(html_body, subtype="html")
-    return message
-
-
 def _send_message(config: MailConfig, message: EmailMessage) -> None:
     context = ssl.create_default_context()
     if config.security == "ssl":
@@ -275,7 +152,7 @@ def notify_new_offers(jobs: list[object], *, now: datetime | None = None) -> int
             new = [(key, job) for key, job in eligible.items() if key not in seen]
             if not new:
                 return 0
-            _send_message(config, _message([job for _, job in new], config.recipient, config.sender))
+            _send_message(config, build_message([job for _, job in new], config.recipient, config.sender))
             with connection:
                 connection.executemany(
                     "INSERT OR IGNORE INTO email_alert_seen(identity,seen_at) VALUES (?,?)",
@@ -310,7 +187,7 @@ def send_preview_email() -> int:
     jobs = list(_eligible_offers(snapshot[1]).values())[:3] if snapshot else []
     if not jobs:
         raise ValueError("Aucune offre en cache pour l'aperçu. Actualise d'abord les offres dans l'application.")
-    _send_message(config, _message(jobs, config.recipient, config.sender, preview=True))
+    _send_message(config, build_message(jobs, config.recipient, config.sender, preview=True))
     return len(jobs)
 
 

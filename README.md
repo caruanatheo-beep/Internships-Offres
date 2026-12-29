@@ -82,6 +82,13 @@ de mot de passe ou de profil. Cette branche ne déclenche pas de collecte. En ca
 de réinitialisation de cet historique, la première exécution établit une référence
 silencieuse pour éviter l'envoi massif d'anciennes offres.
 
+L'objet nomme l'offre ou les employeurs. Le mail liste d'abord Paris et
+l'Île-de-France, puis les autres lieux. Un même poste publié sur deux sites d'un
+employeur n'y figure qu'une fois, avec ses deux liens. Gmail coupe les messages de
+plus de 102 Ko : au-delà d'une quarantaine d'offres, le mail indique combien
+restent à voir et renvoie vers le site. La mise en page est dans
+`internships_project/email_digest.py`.
+
 L'envoi utilise SMTP avec TLS vérifié. Une erreur de mail reste visible dans le
 job `notify`, mais ne retire pas le site publié. Les offres ne sont enregistrées
 comme notifiées qu'après acceptation du message par le serveur SMTP ; un refus
