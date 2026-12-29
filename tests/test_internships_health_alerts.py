@@ -137,3 +137,35 @@ def test_closed_rss_source_reports_the_reopening_date(monkeypatch, tmp_path):
     monkeypatch.setattr(build.jobs, "_load_source_job_cache", lambda: None)
     _, check, _ = build.jobs._collect_source("Amundi", build.jobs._career_rss_jobs, ("Amundi", "jobs.amundi.com", (1,)), True)
     assert check["status"] == "error" and check["closed_until"] == f"{year}-01-04"
+
+
+@pytest.mark.parametrize("flag", ["maintenance", "isolated_page"])
+def test_employer_maintenance_and_single_page_are_not_source_failures(tmp_path, flag):
+    checks = {"A": {"status": "stale", flag: True}, "B": {"status": "stale"}}
+    path, runs = tmp_path / "failures.json", tmp_path / "runs.json"
+    build.record_source_failures(checks, NOW, path)
+    assert build.record_source_failures(checks, NOW + timedelta(days=2), path) == ["B"]
+    assert [build.record_source_flapping(checks, runs) for _ in range(3)][-1] == ["B"]
+
+
+def test_only_one_failed_page_beside_verified_offers_is_isolated():
+    error = build.jobs._PartialSourceError
+    assert error(["offer"], ["u1"]).isolated_page
+    assert not error([], ["u1"]).isolated_page  # Nothing verified: the connector may be broken.
+    assert not error(["offer"], ["u1", "u2"]).isolated_page
+    assert not error(["offer"], ["u1"], search_failures=1).isolated_page
+
+
+@pytest.mark.parametrize("error,flag", [
+    (build.jobs._SourceMaintenanceError("maintenance"), "maintenance"),
+    (build.jobs._PartialSourceError(
+        [build.jobs.Opportunity("Intern", "A", "Paris", "Stage", "https://a.invalid/1", "", 1)],
+        ["https://a.invalid/2"]), "isolated_page")])
+def test_collection_marks_the_check(monkeypatch, tmp_path, error, flag):
+    monkeypatch.setattr(build.jobs, "CACHE_PATH", tmp_path / "cache.json")
+    monkeypatch.setattr(build.jobs, "_source_job_cache", {})
+    monkeypatch.setattr(build.jobs, "_load_source_job_cache", lambda: None)
+    def loader():
+        raise error
+    _, check, _ = build.jobs._collect_source("A", loader, (), True)
+    assert check[flag] is True and check["status"] in {"error", "stale"}

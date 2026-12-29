@@ -11,6 +11,7 @@ import re
 import threading
 import time
 import unicodedata
+from collections import Counter
 from difflib import SequenceMatcher
 from functools import lru_cache
 from email.utils import parsedate_to_datetime
@@ -2338,7 +2339,12 @@ def _jsonld_jobposting(page_html: str) -> dict:
         return find(node.get("@graph"))
     for raw in scripts:
         try:
-            if posting := find(json.loads(raw)):
+            try:
+                document = json.loads(raw)
+            except ValueError:
+                # Commerzbank prints postal codes as bare numbers; "06108" is not valid JSON.
+                document = json.loads(re.sub(r'("postalCode"\s*:\s*)(0\d+)(?=\s*[,}])', r'\1"\2"', raw))
+            if posting := find(document):
                 return posting
         except (TypeError, ValueError):
             continue
@@ -2533,6 +2539,8 @@ def _career_detail(url: str, company: str, fallback_title: str = "",
         description_parts = page.parts[begin:end]
         description = " ".join(description_parts)
         programme = page.parts[end + 1] if end + 1 < len(page.parts) else ""
+        if programme.casefold() == "spring week":
+            return None  # A few days of discovery, not an internship.
         title = page.primary_headings[0]
         if re.search(r"\b(?:senior|sr|director|head|principal|lead)\b", title, re.I):
             return None
@@ -3532,7 +3540,7 @@ def _career_page_jobs(company: str, config: tuple[str, str, str]) -> list[Opport
     if closure and not direct_links:
         raise closure
     if maintenance and not direct_links:
-        raise ValueError("site carrière en maintenance (annonce de l'employeur)")
+        raise _SourceMaintenanceError("site carrière en maintenance (annonce de l'employeur)")
     if successful_pages and not direct_links and company not in {"Fidelity International", "Nomura"} | VERIFIED_SUCCESSFACTORS:
         raise ValueError("aucun lien d'offre directe dans les pages carrières publiques")
     detail_errors: list[Exception] = []
@@ -3561,6 +3569,10 @@ def _career_page_jobs(company: str, config: tuple[str, str, str]) -> list[Opport
         raise _PartialSourceError(jobs, failed_urls, search_failures=listing_failures,
             retry_not_before=_http_retry_not_before(detail_pause[0]) if detail_pause else "")
     return _deduplicate_opportunities(jobs) if company in VERIFIED_SUCCESSFACTORS else jobs
+
+
+class _SourceMaintenanceError(ValueError):
+    """The careers site itself says it is under maintenance, without a date."""
 
 
 class _SourceClosedError(ValueError):
@@ -3598,6 +3610,8 @@ class _PartialSourceError(ValueError):
         self.jobs = jobs
         self.failed_urls = set(failed_urls)
         self.preserve_cached = bool(search_failures)
+        # One unreadable page beside verified offers is that page's fault, not the connector's.
+        self.isolated_page = not search_failures and len(self.failed_urls) == 1 and bool(jobs)
         self.retry_not_before = retry_not_before
 
 
@@ -3703,6 +3717,15 @@ def _morgan_stanley_jobs(_slug: str = "", _company: str = "") -> list[Opportunit
     overlaps: set[int] = set()
     search_failures = 0
     search_error: Exception | None = None
+    causes: Counter[str] = Counter()
+    def cause(exc: Exception) -> str:
+        if isinstance(exc, requests.HTTPError) and exc.response is not None:
+            return f"HTTP {exc.response.status_code}"
+        if isinstance(exc, requests.Timeout):
+            return "délai dépassé"
+        if isinstance(exc, requests.ConnectionError):
+            return "connexion interrompue"
+        return str(exc)[:60] if type(exc) is ValueError else type(exc).__name__
     def accept(result: tuple[list, int], total: int, offset: int) -> None:
         rows, count = result
         if count != total:
@@ -3729,12 +3752,27 @@ def _morgan_stanley_jobs(_slug: str = "", _company: str = "") -> list[Opportunit
         # never declare completion until every advertised reference was seen.
         with ThreadPoolExecutor(max_workers=2) as pool:
             futures = [(offset, pool.submit(page, offset)) for offset in range(10, min(total, 2000), 10)]
+            page_errors: dict[int, Exception] = {}
             for offset, future in futures:
                 try:
                     accept(future.result(), total, offset)
                 except (requests.RequestException, ValueError, TypeError, AttributeError) as exc:
-                    search_failures += 1
-                    search_error = search_error or exc
+                    page_errors[offset] = exc
+        # Reread failed pages once, one at a time. Stop at the first new failure,
+        # and never insist when the employer refuses or limits the requests.
+        refused = any(isinstance(exc, requests.HTTPError) and exc.response is not None
+                      and exc.response.status_code in (403, 429) for exc in page_errors.values())
+        if not refused:
+            for offset in list(page_errors):
+                try:
+                    accept(page(offset), total, offset)
+                    del page_errors[offset]
+                except (requests.RequestException, ValueError, TypeError, AttributeError) as exc:
+                    page_errors[offset] = exc
+                    break
+        search_failures = len(page_errors)
+        search_error = next(iter(page_errors.values()), None)
+        causes.update(cause(exc) for exc in page_errors.values())
         if len(seen) < total and overlaps and not search_failures:
             retry_offsets = {near for offset in overlaps for near in (offset - 10, offset, offset + 10)
                              if 0 <= near < min(total, 2000)}
@@ -3744,11 +3782,15 @@ def _morgan_stanley_jobs(_slug: str = "", _company: str = "") -> list[Opportunit
                 except (requests.RequestException, ValueError, TypeError, AttributeError) as exc:
                     search_failures += 1
                     search_error = search_error or exc
+                    causes[cause(exc)] += 1
         if len(seen) != total:
             search_failures += 1
+            if not causes:
+                causes["références manquantes"] += 1
     except (requests.RequestException, ValueError, TypeError, AttributeError) as exc:
         search_failures += 1
         search_error = search_error or exc
+        causes[cause(exc)] += 1
     for identity, title in candidates.items():
         try:
             job = _morgan_stanley_detail(identity, title)
@@ -3757,7 +3799,10 @@ def _morgan_stanley_jobs(_slug: str = "", _company: str = "") -> list[Opportunit
         except (requests.RequestException, ValueError, TypeError, AttributeError):
             failed.append(f"https://morganstanley.eightfold.ai/careers/job/{identity}?domain=morganstanley.com")
     if failed or search_failures:
-        raise _PartialSourceError(found, failed, search_failures=search_failures) from search_error
+        failure = _PartialSourceError(found, failed, search_failures=search_failures)
+        if causes:
+            failure.args = (f"{failure} · " + ", ".join(f"{name} ×{n}" for name, n in causes.most_common(3)),)
+        raise failure from search_error
     return found
 
 
@@ -6120,6 +6165,8 @@ def _collect_source(name: str, loader: object, args: tuple, force: bool) -> tupl
                  "last_success": str((cached or {}).get("updated") or ""), "error": reason,
                  "duration_ms": round((time.perf_counter() - started) * 1000), "cache_status": "partial",
                  **_source_retry_metadata(previous_check, checked_at, retry_not_before=exc.retry_not_before)}
+        if exc.isolated_page:
+            check["isolated_page"] = True
         # Persist verified partial results too, without advancing the last full success.
         # Otherwise a first partial collection disappears on restart/backoff.
         partial_cache = {**(cached or {}), "jobs": found}
@@ -6141,6 +6188,8 @@ def _collect_source(name: str, loader: object, args: tuple, force: bool) -> tupl
         retry = _source_retry_metadata(previous_check, checked_at, retry_not_before=_http_retry_not_before(exc))
         if isinstance(exc, _SourceClosedError):
             retry["closed_until"] = exc.closed_until
+        if isinstance(exc, _SourceMaintenanceError):
+            retry["maintenance"] = True
         if cached_jobs:
             check = {"status": "stale", "count": len(cached_jobs), "checked_at": checked_at,
                      "last_success": str((cached or {}).get("updated") or ""), "error": reason,

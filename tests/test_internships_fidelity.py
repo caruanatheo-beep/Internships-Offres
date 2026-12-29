@@ -195,3 +195,11 @@ def test_live_collection():
     print(f"Fidelity International: {len(found)} verified public offers")
     for job in found:
         print(f"{job.title} | {job.location} | publication={job.published!r} | start={job.start_period!r}")
+
+
+def test_spring_week_is_out_of_scope_but_unknown_programmes_stay_reported(serve):
+    serve(offer=detail(programme="Spring Week"))
+    assert collect() == []
+    serve(offer=detail(programme="Unknown programme"))
+    with pytest.raises(ValueError, match="incomplète"):
+        collect()

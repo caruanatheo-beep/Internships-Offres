@@ -426,6 +426,30 @@ def test_failed_later_page_keeps_verified_results_and_cached_search(serve):
     assert [job.url for job in error.value.jobs] == [URL] and error.value.preserve_cached
 
 
+def _second_page(*answers):
+    first = [row()] + [row(str(i), 'Software Developer Intern') for i in range(1, 10)]
+    payload = lambda rows: {'status': 200, 'data': {'positions': rows, 'count': 11}}
+    later = response()
+    later.json = Mock(side_effect=[payload(rows) for rows in answers])
+    return {0: response(payload(first)), 10: later}
+
+
+def test_page_failing_once_is_reread(serve):
+    # The first answer is truncated, the second one is complete.
+    serve(pages=_second_page([], [row('10', 'Software Developer Intern')]))
+    job, = jobs._morgan_stanley_jobs()
+    assert job.url == URL
+
+
+def test_refused_page_is_not_reread_and_its_cause_is_named(serve):
+    refusal = jobs.requests.HTTPError(response=SimpleNamespace(status_code=429, headers={}))
+    request = serve(pages={**_second_page(), 10: refusal})
+    with pytest.raises(jobs._PartialSourceError, match='HTTP 429'):
+        jobs._morgan_stanley_jobs()
+    assert [call.kwargs['params']['start'] for call in request.call_args_list
+            if call.args[0].endswith('/search')] == [0, 10]
+
+
 @pytest.mark.parametrize('where', ['search', 'api_detail', 'page_detail'])
 def test_redirects_are_reported_without_following(serve, where):
     options = {'pages': {0: response(status=302)}} if where == 'search' else (

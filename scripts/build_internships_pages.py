@@ -26,6 +26,12 @@ def announced_closure(check: dict, today: date) -> bool:
     return str(check.get("closed_until") or "") >= today.isoformat()
 
 
+def needs_repair(check: dict, today: date) -> bool:
+    """False when the employer is closed or in maintenance, or when one page alone is unreadable."""
+    return (check.get("status") in {"error", "stale"} and not announced_closure(check, today)
+            and not check.get("maintenance") and not check.get("isolated_page"))
+
+
 def record_source_failures(checks: dict, now: datetime, path: Path) -> list[str]:
     """Remember since when each source fails; return those failing for over a day.
 
@@ -37,7 +43,7 @@ def record_source_failures(checks: dict, now: datetime, path: Path) -> list[str]
     except (OSError, ValueError, TypeError, AttributeError):
         previous = {}
     failing = {name: previous.get(name, now) for name, check in checks.items()
-               if check.get("status") in {"error", "stale"} and not announced_closure(check, now.date())}
+               if needs_repair(check, now.date())}
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({name: since.isoformat() for name, since in failing.items()},
                                sort_keys=True), encoding="utf-8")
@@ -56,8 +62,7 @@ def record_source_flapping(checks: dict, path: Path, *, window: int = 6, thresho
     except (OSError, ValueError, TypeError, AttributeError):
         previous = {}
     today = datetime.now(timezone.utc).date()
-    history = {name: (previous.get(name, []) + [check.get("status") in {"error", "stale"}
-                                                and not announced_closure(check, today)])[-window:]
+    history = {name: (previous.get(name, []) + [needs_repair(check, today)])[-window:]
                for name, check in checks.items()}
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(history, sort_keys=True), encoding="utf-8")
