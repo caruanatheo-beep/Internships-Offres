@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-31T13:14:51.254001+00:00",
+ "updated": "2026-12-31T15:14:51.275610+00:00",
  "listings": {
   "https://group.bnpparibas/emploi-carriere/toutes-offres-emploi/bnp-paribas-asset-management": {
-   "collected_at": "2026-12-31T13:14:51.254001+00:00",
+   "collected_at": "2026-12-31T15:14:51.275610+00:00",
    "jobs": [
     {
      "title": "Estágio em Controles - Asset Management",
@@ -126,11 +126,11 @@
    ]
   },
   "https://group.bnpparibas/emploi-carriere/toutes-offres-emploi/cdd": {
-   "collected_at": "2026-12-31T13:14:51.254001+00:00",
+   "collected_at": "2026-12-31T15:14:51.275610+00:00",
    "jobs": []
   },
   "https://group.bnpparibas/emploi-carriere/toutes-offres-emploi/graduate-programme-cdi": {
-   "collected_at": "2026-12-31T13:14:51.254001+00:00",
+   "collected_at": "2026-12-31T15:14:51.275610+00:00",
    "jobs": [
     {
      "title": "2027 APAC Graduate Programme – Global Markets",
@@ -169,7 +169,7 @@
    ]
   },
   "https://group.bnpparibas/emploi-carriere/toutes-offres-emploi/je-recherche-mon-premier-emploi": {
-   "collected_at": "2026-12-31T13:14:51.254001+00:00",
+   "collected_at": "2026-12-31T15:14:51.275610+00:00",
    "jobs": [
     {
      "title": "2027 APAC Graduate Programme – Global Markets",
@@ -191,7 +191,7 @@
    ]
   },
   "https://group.bnpparibas/emploi-carriere/toutes-offres-emploi/stage": {
-   "collected_at": "2026-12-31T13:14:51.254001+00:00",
+   "collected_at": "2026-12-31T15:14:51.275610+00:00",
    "jobs": [
     {
      "title": "Estágio em Controles - Asset Management",
@@ -655,7 +655,7 @@
    ]
   },
   "https://group.bnpparibas/emploi-carriere/toutes-offres-emploi/vie": {
-   "collected_at": "2026-12-31T13:14:51.254001+00:00",
+   "collected_at": "2026-12-31T15:14:51.275610+00:00",
    "jobs": []
   }
  }
