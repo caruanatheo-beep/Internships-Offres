@@ -14,7 +14,13 @@ GitHub retarde ou omet la plupart de ces déclenchements (mesuré en décembre 2
 L'essentiel des mises à jour vient d'un secours Windows, fourni par le dépôt
 MarketVillage : toutes les 15 minutes, il peut relancer ce workflow (mode `recovery`)
 si le catalogue a plus d'une heure. Il exige un PC allumé et une session ouverte.
-Ce même PC publie dans `relay/` les offres BNP et Workday que GitHub ne peut pas lire ;
+Le workflow « Keep the site refreshed » (`relance.yml`) fait le même rattrapage sans PC :
+chaque exécution attend 15 minutes, relance la collecte si les données ont plus de
+55 minutes, puis lance la suivante. L'attente vient du minuteur de l'environnement
+`relance-auto` (Settings → Environments, « Wait timer » à 15). Sans ce minuteur, la
+chaîne s'arrête d'elle-même. L'horaire du workflow ne sert qu'à relancer une chaîne cassée.
+Pour l'arrêter, désactiver ce workflow dans l'onglet Actions.
+Le PC publie aussi dans `relay/` les offres BNP et Workday que GitHub ne peut pas lire ;
 elles sont ignorées après 30 heures.
 
 ## Sécurité
