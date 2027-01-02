@@ -1,0 +1,58 @@
+name: Keep the site refreshed
+
+# GitHub drops most scheduled runs. This chain does not depend on them: each run
+# waits on the "relance-auto" environment timer, starts a collection if the site
+# is stale, then starts the next run. The schedule only restarts a broken chain.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,27,47 * * * *'
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: refresh-chain
+  cancel-in-progress: false
+
+jobs:
+  start:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      at: ${{ steps.clock.outputs.at }}
+    steps:
+      - id: clock
+        run: echo "at=$(date +%s)" >> "$GITHUB_OUTPUT"
+
+  relaunch:
+    needs: start
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment:
+      # Its wait timer (15 minutes) is set in Settings > Environments. Waiting uses no runner.
+      name: relance-auto
+      deployment: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check opening hours and public freshness
+        id: window
+        env:
+          PUBLIC_OFFERS_URL: https://caruanatheo-beep.github.io/Internships-Offres/offers.json
+          INTERNSHIPS_RECOVERY: 'true'
+        run: python3 scripts/internships_refresh_window.py
+      - name: Start a collection if the site is stale
+        if: steps.window.outputs.active == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/relaunch_refresh.py collect
+      - name: Start the next link
+        # Also after a failed step above: one bad cycle must not break the chain.
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STARTED_AT: ${{ needs.start.outputs.at }}
+        run: python3 scripts/relaunch_refresh.py next
